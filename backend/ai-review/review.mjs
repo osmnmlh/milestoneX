@@ -58,8 +58,8 @@ Yalnızca görülen diff ile her kriteri ayrı değerlendir. Test çalıştırma
 kimliği veya teslimatın tamamını doğrulayamazsın. Tahminleri gerçekmiş gibi yazma.
 Ödeme, yatırım, onay/red tavsiyesi verme. Kesin hüküm verme; eksik kanıtta unknown kullan.
 JSON nesnesi döndür: {"findings":[{"criterionIndex":0,"status":"positive|negative|unknown",
-"explanation":"kısa sade Türkçe açıklama","fileIndices":[0]}]}.
-Her kriter için tam bir kayıt; pozitif/negatif bulgu için en az bir geçerli, patch içeren dosya indeksi.
+"explanation":"kısa sade Türkçe açıklama","filePaths":["src/example.ts"]}]}.
+Her kriter için tam bir kayıt; pozitif/negatif bulgu için en az bir geçerli, patch içeren dosyanın tam path değerini yaz. Dosya sırası veya indeksi kullanma. Kriterle doğrudan ilgili değişikliği içeren dosyayı seç; ilgisiz dosya verme.
 Unknown boş referanslı olabilir. Başka alan ekleme.`;
 
 export async function askModel(payload, { apiKey, model, fetchFn = fetch } = {}) {
@@ -74,12 +74,12 @@ export async function askModel(payload, { apiKey, model, fetchFn = fetch } = {})
         response_format: { type: 'text', mime_type: 'application/json', schema: {
           type: 'object', required: ['findings'], properties: {
             findings: { type: 'array', items: {
-              type: 'object', required: ['criterionIndex','status','explanation','fileIndices'],
+              type: 'object', required: ['criterionIndex','status','explanation','filePaths'],
               properties: {
                 criterionIndex: { type: 'integer' },
                 status: { type: 'string', enum: ['positive','negative','unknown'] },
                 explanation: { type: 'string' },
-                fileIndices: { type: 'array', items: { type: 'integer' } }
+                filePaths: { type: 'array', items: { type: 'string' } }
               }
             } }
           }
@@ -106,12 +106,12 @@ export function validateFindings(output, criteria, files, evidenceUrl) {
     if (!f || !Number.isInteger(f.criterionIndex) || f.criterionIndex < 0 ||
         f.criterionIndex >= criteria.length || seen.has(f.criterionIndex) ||
         !['positive','negative','unknown'].includes(f.status) ||
-        !clean(f.explanation, 600) || !Array.isArray(f.fileIndices) || f.fileIndices.length > 12 ||
-        !f.fileIndices.every(i => Number.isInteger(i) && i >= 0 && i < files.length && files[i].patch) ||
-        (f.status !== 'unknown' && f.fileIndices.length === 0)) invalid();
+        !clean(f.explanation, 600) || !Array.isArray(f.filePaths) || f.filePaths.length > 12 ||
+        !f.filePaths.every(path => typeof path === 'string' && files.some(file => file.path === path && file.patch)) ||
+        (f.status !== 'unknown' && f.filePaths.length === 0)) invalid();
     seen.add(f.criterionIndex);
     return { criterionIndex: f.criterionIndex, criterion: criteria[f.criterionIndex], status: f.status,
-      explanation: f.explanation.trim(), sources: [...new Set(f.fileIndices)].map(i => ({ path: files[i].path, url: evidenceUrl })) };
+      explanation: f.explanation.trim(), sources: [...new Set(f.filePaths)].map(path => ({ path, url: evidenceUrl })) };
   });
   return validated.sort((a,b) => a.criterionIndex - b.criterionIndex);
 }

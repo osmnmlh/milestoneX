@@ -10,7 +10,7 @@ const sha = 'a'.repeat(40);
 const url = 'https://github.com/example/demo/commit/' + sha;
 const input = {project:'0x'+'1'.repeat(40),milestone:0,criteria:['Cüzdan bağlantısı','Testler'],evidenceUrl:url};
 const evidence = {sha,url,files:[{path:'wallet.ts',status:'modified',patch:'+connect()'}],limitation:'Only diff'};
-const findings = {findings:[{criterionIndex:0,status:'positive',explanation:'Bağlantı kodu eklenmiş.',fileIndices:[0]},{criterionIndex:1,status:'unknown',explanation:'Test sonucu yok.',fileIndices:[]}]};
+const findings = {findings:[{criterionIndex:0,status:'positive',explanation:'Bağlantı kodu eklenmiş.',filePaths:['wallet.ts']},{criterionIndex:1,status:'unknown',explanation:'Test sonucu yok.',filePaths:[]}]};
 const generate = (raw, output = findings) => generateReport(raw,{evidenceProvider:async()=>evidence,modelProvider:async()=>output,modelName:'test-model',now:()=>new Date('2026-12-19T10:00:00Z')});
 
 test('reject mutable refs, injection in URL, arbitrary destinations and invalid input',()=>{
@@ -33,7 +33,7 @@ test('unreadable evidence fails instead of faking a report',async()=>{
   await assert.rejects(askModel({},{}),{code:'AI_UNAVAILABLE'});
 });
 test('model output with invented reference or duplicate criterion is rejected',async()=>{
-  await assert.rejects(generate(input,{findings:[{...findings.findings[0],fileIndices:[99]},findings.findings[1]]}),{code:'AI_REPORT_INVALID'});
+  await assert.rejects(generate(input,{findings:[{...findings.findings[0],filePaths:['invented.ts']},findings.findings[1]]}),{code:'AI_REPORT_INVALID'});
   await assert.rejects(generate(input,{findings:[findings.findings[0],findings.findings[0]]}),{code:'AI_REPORT_INVALID'});
 });
 test('report commitment binds exact text, milestone and evidence',async()=>{
