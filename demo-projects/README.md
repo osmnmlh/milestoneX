@@ -20,6 +20,8 @@ Her proje 0.1 test MON hedefli, üç milestone: hedefler 0.02/0.04/0.04 MON, min
 
 catalog.json içerisinde her projenin açıklaması, hedef kitlesi, kategori, demo senaryosu, Monad bağlantısı, exact wei değerleri, deadline offsetleri, örnek hak anlaşması, 3 milestone kriteri ve kanıt dosyaları mevcut. Bunlar **demo konsepti** metadatasıdır; UI'da zincirden gelen mevcut escrow ve bakiyenin yerine kullanılmaz. Gerçek adresler Deploy.s.sol/operatör deploy çıktısından eklenir. Takım isimleri tema olarak etiketlenmeli, ekiplerin gerçek projeleri veya onayı gibi sunulmamalı.
 
+Projeler sayfası (`/projeler`) deploy olmadan beş demo konseptini gösterir. `/projeler/demo/<id>` rotalarında kriterler, örnek MON hedefleri ve gerçek public commit kanıtları vardır. Katalog salt okunurdur; yatırım işlemleri sadece ayrı zincir kampanyalarından başlatılır. Göktuğ gerçek v1 factory adresini ilettiğinde `apps/web/.env.local` içindeki `NEXT_PUBLIC_FACTORY` değerini ayarlayın ve web uygulamasını yeniden başlatın. Native MON zincir listeleme v1 web entegrasyonu (#44) üzerinden yapılır.
+
 ## Public gerçek commit kanıtları
 
 Public kaynak deposu: https://github.com/osmnmlh/milestonex-demo-project
@@ -36,7 +38,13 @@ Başka bir public mirror gerekirse export-evidence.mjs bağımsız yerel Git ge�
 
 ## Demo deployment (Göktuğ ve operatör)
 
-Beş kampanya için gerçek v1 factory üzerinde createProject kullanılmalı; konfigurasyon katalogdaki target/minimum/review ve gerçek kurucu/reporter adresleriyle hazırlanmalı. Mevcut deploy script'i iki kampanya kurduğundan 5'inin gerçekten görünmesi için diğer üç kampanyayı da ekip testnet üzerinde oluşturmalı. Bu klasör hiçbir deploy veya zincir yazması yapmaz. Beş kampanyayı finanse etmek zorunlu değil; sadece çekimde kullanılacakları fonlayarak gas ve MON tasarrufu yapılabilir.
+Beş kampanya için gerçek v1 factory üzerinde createProject kullanılmalı; konfigurasyon katalogdaki target/minimum/review ve gerçek kurucu/reporter adresleriyle hazırlanmalı. Mevcut deploy script'i iki kampanya kurduğundan 5'inin gerçekten görünmesi için diğer üç kampanyayı da ekip testnet üzerinde oluşturmalı. Factory deploy edilmeden önce mümkünse `DEMO_NAME_A='CodeProof · Better Code Crew (Demo)'` ve `DEMO_NAME_B='CoSig Vault · Co-Signer Crew (Demo)'` kullanın. Mevcut factory için kalan konseptlere ait gerçek calldata planını, founder ve varsa ayrı reporter adresiyle hazırlayın:
+
+    cd apps/web
+    npm ci
+    node scripts/prepare-demo-seed.mjs FACTORY_ADDRESS FOUNDER_ADDRESS REPORTER_ADDRESS
+
+Reporter yoksa son argümanı çıkarın. Bu komut yalnızca Monad testnet'i (10143) okur, aynı kurucuya ait tam demo isimlerini atlar ve her yeni createProject çağrısını simüle eder; işlem göndermez. Operatör çıktısındaki cast komutunu contracts dizininde founder keystore ile imzalar, her onaydan sonra planı yeniden çalıştırır. Sadece gas ödenir; otomatik yatırım yok. Zincir adresleri makbuzdan doğrulanır. Göktuğ deploy etmeden canlı zincir simülasyonu doğrulanamaz. Beş kampanyayı finanse etmek zorunlu değil; sadece çekimde kullanılacakları fonlayarak gas ve MON tasarrufu yapılabilir.
 
 Her milestone açıldığında gerçek public commit URL'si ile submitMilestone çağrılır. Operatör backend klasöründe doğru factory/escrow ve criteria dosyasıyla çalıştırır:
 
