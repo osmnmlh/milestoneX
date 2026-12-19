@@ -9,7 +9,7 @@ cd backend/ai-review
 npm test
 node --env-file=.env server.mjs
 ```
-The service listens on 127.0.0.1:8787. Keep behind a trusted platform server; never put the token or API key in browser code. A platform server must derive project, milestone, criteria and evidence URL from the authenticated campaign/agreement and check the milestone proof on-chain before requesting a report. Do not expose raw POST as a founder-controlled form. Use persistent storage for reports if deploying. Only public commit evidence is supported; do not send confidential information or secrets.
+The service listens on 127.0.0.1:8787 by default. Configure HOST and FRONTEND_ORIGINS for deployment behind HTTPS; never put the token or API key in browser code. A platform server must derive project, milestone, criteria and evidence URL from the authenticated campaign/agreement and check the milestone proof on-chain before requesting a report. Do not expose raw POST as a founder-controlled form. Use persistent storage for reports if deploying. Only public commit evidence is supported; do not send confidential information or secrets.
 
 ## Integration
 POST /reviews (Authorization: Bearer <service token>, Content-Type: application/json). Request example (illustrative, replace with real project and commit):
@@ -21,14 +21,14 @@ POST /reviews (Authorization: Bearer <service token>, Content-Type: application/
   "evidenceUrl": "https://github.com/OWNER/REPO/commit/0123456789012345678901234567890123456789"
 }
 ```
-201 returns hash, hashAlgorithm, report and canonicalJson. GET /reviews/<hash> returns the same committed bytes, or 404 if absent. Both require platform auth. Display findings and limitations as plain text (not HTML), with server-generated source links; no AI approval badges. 422 EVIDENCE_UNAVAILABLE means no readable public diff; 503 AI_UNAVAILABLE/AI_REPORT_INVALID means the model failed or provided invalid output. Never substitute an invented result.
+201 returns hash, hashAlgorithm, report and canonicalJson; 200 returns the existing report on an identical retry. The first report published for an escrow/milestone/full commit is fixed; changed criteria for the same context return 409 REPORT_ALREADY_PUBLISHED. A different commit has a separate review. GET /reviews/<hash> returns the same committed bytes, or 404 if absent. Both require platform auth. Display findings and limitations as plain text (not HTML), with server-generated source links; no AI approval badges. 422 EVIDENCE_UNAVAILABLE means no readable public diff; 503 AI_UNAVAILABLE/AI_REPORT_INVALID means the model failed or provided invalid output. Never substitute an invented result.
 
 The commitment is SHA-256 over the **exact UTF-8 canonicalJson string**, returned as 0x-prefixed bytes32. It binds chain ID 10143, escrow address, milestone index, evidence digest and findings. Verify by hashing these exact bytes; do not reserialize JSON. Publish the hash via a future authorized on-chain method after ABI agreement. No blockchain writes are performed by this service. An immutable file and a matching digest are not proof of authorship or factual truth; an authorized publisher must bind the hash to its milestone, and investors must still decide independently.
 
 ## Threat model / remaining work
 - Fixed GitHub domain/path, full SHA and redirect rejection reduce arbitrary fetch risks. Untrusted diff text is separated from instructions; model output is schema checked and evidence references can only point to fetched files. Prompt injection can still produce misleading claims; this is advisory.
-- Report creation is server-token protected, not a public upload/edit endpoint. Exact bytes are stored write-once under digest with integrity verification. It does not prevent the operator publishing a different report, nor prove that supplied criteria match the agreement.
-- The MVP reviews a bounded diff only (up to 12 files and 3,000 chars per patch); no claim of exhaustive verification. No demo URL verification, contract anchoring, browser-facing API auth or deploy yet. Add these with contract and frontend owners after decisions.
+- Report creation is server-token protected, not a public upload/edit endpoint. Exact bytes are stored write-once under digest with integrity verification. A write-once context index prevents replacement through the API for a given escrow/milestone/commit. It does not prove that supplied criteria match the agreement, or defend against a compromised operator or storage.
+- The MVP reviews a bounded diff only (up to 12 files and 3,000 chars per patch); no claim of exhaustive verification. No demo URL verification, on-chain anchoring, automatic campaign/agreement validation or deploy yet. Add these with contract and frontend owners after decisions.
 - Automated tests use fake upstream responses; no live OpenAI call or real blockchain transaction is asserted.
 
 ## Optional allocation suggestion (D38/D40/D43)
@@ -36,3 +36,41 @@ Authenticated POST /allocations accepts amountWei (positive decimal integer stri
 
 ## Voluntary exit quote (D45, #32)
 Authenticated POST /exit-quote accepts zero-based phaseIndex, phaseCount, reason (voluntary, rejected, review_timeout, delivery_failed, minimum_failed, founder_cancelled), and uncommittedWei (decimal wei string). Returns rateBps, penaltyWei and refundWei. For three phases the voluntary rates are 5%, 3%, 1%; protected exits have 0%. This is an advisory calculation: the platform server must obtain actual agreement status and uncommitted funds from the contract, which is the only authority for settlement. Never pass an investor-supplied reason as an authoritative state. Contract enforcement is pending v1 implementation.
+
+## Frontend handoff (no frontend or contract edits required)
+
+Browser-only API, no secret:
+- GET /public/review?project=0x...&milestone=0&evidenceUrl=<encoded full commit URL> — returns the exact published report; 404 means no report for this exact proof.
+- POST /public/allocations — allocation preview, same request/response as /allocations.
+- POST /public/exit-quote — exit preview, same request/response as /exit-quote.
+
+Copy `frontend-client.mjs` and `frontend-client.d.mts` together into the web app's `src/lib/`. In web `.env.local` set `NEXT_PUBLIC_AI_REVIEW_URL=http://localhost:8787`. Only the URL is public; never expose the service token or model key. Browser origin must match the service FRONTEND_ORIGINS allowlist. CORS is not authentication: the public routes intentionally expose public proof reports and stateless arithmetic only.
+
+```ts
+import { createAIClient } from "@/lib/frontend-client.mjs";
+
+const ai = createAIClient(process.env.NEXT_PUBLIC_AI_REVIEW_URL ?? "http://localhost:8787");
+
+// escrow, milestoneIndex and evidenceUrl come from the actual campaign and proof.
+const result = await ai.getReview({ project: escrow, milestone: milestoneIndex, evidenceUrl });
+// result === null: "AI raporu henüz mevcut değil"; other errors: "AI incelemesi kullanılamıyor".
+// Render result.report.findings, result.report.limitation, result.report.note and result.hash.
+// No report is an advisory state, not a blocker for investor approval.
+
+const allocation = await ai.suggestAllocation({
+  amountWei: "300000000000000000", preferredMilestone: 0,
+  phases: [{ milestone: 0, minimumWei: "100000000000000000",
+    fundedWei: "0", evidenceStatus: "unknown" }]
+});
+```
+
+Demo operator: after checking campaign criteria and current evidence against the chain, save the trusted request JSON above as a local file outside the repo. From the service directory:
+
+```sh
+# Load REVIEW_SERVICE_TOKEN securely in your local shell; don't commit the value.
+curl --fail-with-body http://localhost:8787/reviews \
+  -H "Authorization: Bearer $REVIEW_SERVICE_TOKEN" \
+  -H 'Content-Type: application/json' --data-binary @/path/to/trusted-review.json
+```
+
+The frontend retrieves it immediately using the same escrow, milestone and commit. No browser-triggered model calls: only the trusted platform/operator publishes. Use the real campaign and proof; the sample amounts are testnet-only. The operator must handle the upstream errors; show unavailable rather than fabricate a report. The hash is ready for later contract integration, not yet anchored.

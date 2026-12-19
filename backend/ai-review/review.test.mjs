@@ -68,3 +68,60 @@ test('HTTP authentication, immutable report retrieval and tamper detection',asyn
   await writeFile(join(directory,report.hash+'.json'),'{}');
   assert.equal((await fetch(base+'/reviews/'+report.hash,{headers})).status,500);
 });
+
+test('frontend end-to-end: real integration code, stubbed GitHub/OpenAI HTTP, public immutable review', async t => {
+  const { createAIClient } = await import('./frontend-client.mjs');
+  const directory = await mkdtemp(join(tmpdir(),'mx-public-'));
+  let githubCalls = 0, aiCalls = 0, failAI = false;
+  const upstream = async (target,options) => {
+    if (target.startsWith('https://api.github.com/')) {
+      githubCalls++;
+      return new Response(JSON.stringify({sha,files:[{filename:'wallet.ts',status:'modified',patch:'+connect()'}]}));
+    }
+    assert.equal(target,'https://api.openai.com/v1/chat/completions');
+    assert.equal(options.headers.Authorization,'Bearer fake-key');
+    const payload=JSON.parse(options.body);
+    assert.equal(payload.model,'test-model');
+    assert.equal(payload.response_format.type,'json_object');
+    assert.equal(JSON.parse(payload.messages[1].content).evidence.files[0].path,'wallet.ts');
+    aiCalls++;
+    if (failAI) return new Response('{}',{status:503});
+    return new Response(JSON.stringify({choices:[{finish_reason:'stop',message:{content:JSON.stringify(findings)}}]}));
+  };
+  const server=createReviewServer({token:'test-secret',directory,allowedOrigins:['http://localhost:3000'],
+    generate: raw => generateReport(raw,{modelName:'test-model',evidenceProvider:i=>fetchEvidence(i,upstream),
+      modelProvider:p=>askModel(p,{apiKey:'fake-key',model:'test-model',fetchFn:upstream})})});
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  t.after(async()=>{await new Promise(resolve=>server.close(resolve));await rm(directory,{recursive:true,force:true});});
+  const base='http://127.0.0.1:'+server.address().port;
+  const origin='http://localhost:3000';
+  const client=createAIClient(base,(u,opts)=>fetch(u,{...opts,headers:{...opts.headers,Origin:origin}}));
+  assert.equal(await client.getReview(input),null);
+  assert.equal((await fetch(base+'/public/review?'+new URLSearchParams(input),{headers:{Origin:'https://evil.example'}})).status,403);
+  const preflight=await fetch(base+'/public/allocations',{method:'OPTIONS',headers:{Origin:origin}});
+  assert.equal(preflight.status,204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'),origin);
+  assert.equal(preflight.headers.get('access-control-allow-methods'),'POST');
+  const publish=(body=input)=>fetch(base+'/reviews',{method:'POST',headers:{Authorization:'Bearer test-secret','Content-Type':'application/json'},body:JSON.stringify(body)});
+  const response=await publish();
+  assert.equal(response.status,201);
+  const published=await response.json();
+  const fetched=await client.getReview({...input,evidenceUrl:url.replace('example/demo','EXAMPLE/DEMO')});
+  assert.equal(fetched.hash,published.hash);
+  assert.equal(hashBytes(fetched.canonicalJson),fetched.hash);
+  assert.equal(fetched.report.findings[0].status,'positive');
+  assert.equal((await publish()).status,200);
+  assert.equal((await publish({...input,criteria:['changed']})).status,409);
+  assert.equal(await client.getReview({...input,milestone:1}),null);
+  assert.equal((await client.suggestAllocation({amountWei:'300',preferredMilestone:0,phases:[{milestone:0,minimumWei:'100',fundedWei:'0',evidenceStatus:'unknown'}]})).phases[0].suggestedWei,'300');
+  assert.equal((await client.quoteExit({phaseIndex:2,phaseCount:3,reason:'voluntary',uncommittedWei:'10000'})).penaltyWei,'100');
+  assert.equal(githubCalls,1);
+  assert.equal(aiCalls,1);
+  failAI = true;
+  const failed=await publish({...input,milestone:1});
+  assert.equal(failed.status,503);
+  assert.equal((await failed.json()).error,'AI_UNAVAILABLE');
+  assert.equal(await client.getReview({...input,milestone:1}),null);
+  await writeFile(join(directory,published.hash+'.json'),'{}');
+  await assert.rejects(client.getReview(input),{status:500,code:'REPORT_INTEGRITY_FAILED'});
+});
