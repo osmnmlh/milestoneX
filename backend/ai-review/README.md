@@ -1,9 +1,9 @@
 # MilestoneX AI evidence review backend (#24)
 
-Standalone Node.js 20+ HTTP service. No dependencies, no wallet/private keys and no payment authority. It reads a **public** GitHub commit diff using GitHub's API, sends bounded evidence to a configured OpenAI model and generates a Turkish advisory report (positive, negative, unknown). It does not execute any code, access private repositories, inspect arbitrary demo links, or verify whether tests really passed.
+Standalone Node.js 20+ HTTP service. No dependencies, no wallet/private keys and no payment authority. It reads a **public** GitHub commit diff using GitHub's API, sends bounded evidence to a configured Google Gemini model and generates a Turkish advisory report (positive, negative, unknown). It does not execute any code, access private repositories, inspect arbitrary demo links, or verify whether tests really passed.
 
 ## Run locally
-Copy .env.example to .env and set REVIEW_SERVICE_TOKEN to a long random server-only secret, OPENAI_API_KEY and OPENAI_MODEL to a model available in your account supporting JSON mode.
+Copy .env.example to .env and set REVIEW_SERVICE_TOKEN to a long random server-only secret, GEMINI_API_KEY to your Google AI Studio key and GEMINI_MODEL (default gemini-4-hydrogen) to a model available in your account supporting structured output.
 ```sh
 cd backend/ai-review
 npm test
@@ -29,7 +29,7 @@ The commitment is SHA-256 over the **exact UTF-8 canonicalJson string**, returne
 - Fixed GitHub domain/path, full SHA and redirect rejection reduce arbitrary fetch risks. Untrusted diff text is separated from instructions; model output is schema checked and evidence references can only point to fetched files. Prompt injection can still produce misleading claims; this is advisory.
 - Report creation is server-token protected, not a public upload/edit endpoint. Exact bytes are stored write-once under digest with integrity verification. A write-once context index prevents replacement through the API for a given escrow/milestone/commit. It does not prove that supplied criteria match the agreement, or defend against a compromised operator or storage.
 - The MVP reviews a bounded diff only (up to 12 files and 3,000 chars per patch); no claim of exhaustive verification. No demo URL verification, on-chain anchoring, automatic campaign/agreement validation or deploy yet. Add these with contract and frontend owners after decisions.
-- Automated tests use fake upstream responses; no live OpenAI call or real blockchain transaction is asserted.
+- Automated tests use fake upstream responses; no live Gemini call or real blockchain transaction is asserted.
 
 ## Optional allocation suggestion (D38/D40/D43)
 Authenticated POST /allocations accepts amountWei (positive decimal integer string), preferredMilestone (index) and phases (array of milestone index, minimumWei, fundedWei, evidenceStatus: positive/negative/unknown). Platform caller obtains real phase amounts and evidence status from chain and published reports; missing evidence is unknown. The deterministic helper fills the selected phase's funding gap, then other disclosed gaps in order; surplus goes to the selected phase. An investor may override the suggestion. No application-level funding cap; native EVM uint256 representation and actual wallet balance apply. No actual deposit, rights change, suitability claim or prediction. This helper is separate from the AI evidence report, not a second AI model.
@@ -74,3 +74,15 @@ curl --fail-with-body http://localhost:8787/reviews \
 ```
 
 The frontend retrieves it immediately using the same escrow, milestone and commit. No browser-triggered model calls: only the trusted platform/operator publishes. Use the real campaign and proof; the sample amounts are testnet-only. The operator must handle the upstream errors; show unavailable rather than fabricate a report. The hash is ready for later contract integration, not yet anchored.
+
+## Live Gemini smoke test
+
+The service uses Google Gemini Interactions API (v1beta, revision 2026-05-20), with structured JSON output, no stored interaction, and the existing independent evidence validation. Frontend endpoints and report schema are unchanged. No OpenAI key is needed.
+
+Set `GEMINI_API_KEY` and optionally `GEMINI_MODEL` in the ignored `.env` file. Run:
+
+```sh
+node --env-file=.env smoke-gemini.mjs
+```
+
+This makes one real model request with synthetic diff data, validates the resulting findings, and prints only the result status; it does not publish a report or touch Monad. Standard `npm test` does not require credentials and uses simulated upstream responses. Actual milestone publication still requires a verified public GitHub commit and platform authorization. Do not commit credentials or put them in browser environment variables.

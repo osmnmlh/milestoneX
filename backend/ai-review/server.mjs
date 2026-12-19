@@ -129,9 +129,9 @@ export function createReviewServer({ token, directory, generate, maxConcurrent =
   });
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const { REVIEW_SERVICE_TOKEN: token, OPENAI_API_KEY: apiKey, OPENAI_MODEL: model = '', PORT = '8787', HOST = '127.0.0.1', REPORT_DIR = './reports', FRONTEND_ORIGINS = 'http://localhost:3000,http://127.0.0.1:3000' } = process.env;
+  const { REVIEW_SERVICE_TOKEN: token, GEMINI_API_KEY: apiKey, GEMINI_MODEL: model = 'gemini-4-hydrogen', PORT = '8787', HOST = '127.0.0.1', REPORT_DIR = './reports', FRONTEND_ORIGINS = 'http://localhost:3000,http://127.0.0.1:3000' } = process.env;
   if (!token || token.length < 32 || !apiKey || !model) {
-    console.error('Set REVIEW_SERVICE_TOKEN (>=32 chars), OPENAI_API_KEY and OPENAI_MODEL server-side.');
+    console.error('Set REVIEW_SERVICE_TOKEN (>=32 chars), GEMINI_API_KEY and GEMINI_MODEL server-side.');
     process.exit(1);
   }
   const server = createReviewServer({ token, directory: resolve(REPORT_DIR), allowedOrigins: FRONTEND_ORIGINS.split(',').map(s => s.trim()).filter(Boolean),

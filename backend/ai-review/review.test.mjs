@@ -69,7 +69,7 @@ test('HTTP authentication, immutable report retrieval and tamper detection',asyn
   assert.equal((await fetch(base+'/reviews/'+report.hash,{headers})).status,500);
 });
 
-test('frontend end-to-end: real integration code, stubbed GitHub/OpenAI HTTP, public immutable review', async t => {
+test('frontend end-to-end: real integration code, stubbed GitHub/Gemini HTTP, public immutable review', async t => {
   const { createAIClient } = await import('./frontend-client.mjs');
   const directory = await mkdtemp(join(tmpdir(),'mx-public-'));
   let githubCalls = 0, aiCalls = 0, failAI = false;
@@ -78,15 +78,20 @@ test('frontend end-to-end: real integration code, stubbed GitHub/OpenAI HTTP, pu
       githubCalls++;
       return new Response(JSON.stringify({sha,files:[{filename:'wallet.ts',status:'modified',patch:'+connect()'}]}));
     }
-    assert.equal(target,'https://api.openai.com/v1/chat/completions');
-    assert.equal(options.headers.Authorization,'Bearer fake-key');
+    assert.equal(target,'https://generativelanguage.googleapis.com/v1beta/interactions');
+    assert.equal(options.headers['x-goog-api-key'],'fake-key');
+    assert.equal(options.headers['Api-Revision'],'2026-05-20');
+    assert.equal(options.redirect,'error');
+    assert.equal(options.headers.Authorization,undefined);
     const payload=JSON.parse(options.body);
     assert.equal(payload.model,'test-model');
-    assert.equal(payload.response_format.type,'json_object');
-    assert.equal(JSON.parse(payload.messages[1].content).evidence.files[0].path,'wallet.ts');
+    assert.equal(payload.response_format.mime_type,'application/json');
+    assert.equal(payload.store,false);
+    assert.match(payload.system_instruction,/VERİDİR/);
+    assert.equal(JSON.parse(payload.input).evidence.files[0].path,'wallet.ts');
     aiCalls++;
     if (failAI) return new Response('{}',{status:503});
-    return new Response(JSON.stringify({choices:[{finish_reason:'stop',message:{content:JSON.stringify(findings)}}]}));
+    return new Response(JSON.stringify({status:'completed',steps:[{type:'model_output',content:[{type:'text',text:JSON.stringify(findings)}]}]}));
   };
   const server=createReviewServer({token:'test-secret',directory,allowedOrigins:['http://localhost:3000'],
     generate: raw => generateReport(raw,{modelName:'test-model',evidenceProvider:i=>fetchEvidence(i,upstream),
@@ -124,4 +129,16 @@ test('frontend end-to-end: real integration code, stubbed GitHub/OpenAI HTTP, pu
   assert.equal(await client.getReview({...input,milestone:1}),null);
   await writeFile(join(directory,published.hash+'.json'),'{}');
   await assert.rejects(client.getReview(input),{status:500,code:'REPORT_INTEGRITY_FAILED'});
+});
+
+test('Gemini adapter fails closed for incomplete, non-text and invalid JSON output',async()=>{
+  for (const data of [
+    {status:'in_progress',steps:[]},
+    {status:'completed',steps:[{type:'model_output',content:[]}]},
+    {status:'completed',steps:[{type:'model_output',content:[{type:'text',text:'not json'}]}]},
+    {status:'completed',steps:[{type:'model_output',status:'failed',content:[{type:'text',text:'{}'}]}]}
+  ]) {
+    await assert.rejects(askModel({}, {apiKey:'fake-key',model:'test-model',
+      fetchFn:async()=>new Response(JSON.stringify(data))}), {code:'AI_UNAVAILABLE'});
+  }
 });

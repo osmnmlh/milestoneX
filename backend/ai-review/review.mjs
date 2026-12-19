@@ -65,15 +65,35 @@ Unknown boş referanslı olabilir. Başka alan ekleme.`;
 export async function askModel(payload, { apiKey, model, fetchFn = fetch } = {}) {
   if (!apiKey || !model) throw new ReviewError(503, 'AI_UNAVAILABLE');
   try {
-    const data = await readJson(await fetchFn('https://api.openai.com/v1/chat/completions', {
+    const data = await readJson(await fetchFn('https://generativelanguage.googleapis.com/v1beta/interactions', {
       method: 'POST', redirect: 'error', signal: AbortSignal.timeout(45000),
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, messages: [{ role: 'system', content: SYSTEM },
-        { role: 'user', content: JSON.stringify(payload) }], response_format: { type: 'json_object' },
-        max_completion_tokens: 2500 })
+      headers: { 'x-goog-api-key': apiKey, 'Content-Type': 'application/json', 'Api-Revision': '2026-05-20' },
+      body: JSON.stringify({
+        model, system_instruction: SYSTEM, input: JSON.stringify(payload), store: false,
+        generation_config: { max_output_tokens: 4096 },
+        response_format: { type: 'text', mime_type: 'application/json', schema: {
+          type: 'object', required: ['findings'], properties: {
+            findings: { type: 'array', items: {
+              type: 'object', required: ['criterionIndex','status','explanation','fileIndices'],
+              properties: {
+                criterionIndex: { type: 'integer' },
+                status: { type: 'string', enum: ['positive','negative','unknown'] },
+                explanation: { type: 'string' },
+                fileIndices: { type: 'array', items: { type: 'integer' } }
+              }
+            } }
+          }
+        } }
+      })
     }), 300_000);
-    if (data.choices?.[0]?.finish_reason !== 'stop') throw new Error('incomplete');
-    return JSON.parse(data.choices[0].message.content);
+    // Revision 2026-05-20 returns steps; only final model text is trusted as candidate JSON.
+    if (data.status !== 'completed' || !Array.isArray(data.steps)) throw new Error('incomplete');
+    const output = data.steps.filter(step => step.type === 'model_output').at(-1);
+    if (!Array.isArray(output?.content) || (output.status && !['done','completed'].includes(output.status)))
+      throw new Error('missing output');
+    const parts = output.content.filter(p => p.type === 'text' && typeof p.text === 'string');
+    if (!parts.length) throw new Error('missing text');
+    return JSON.parse(parts.map(p => p.text).join(''));
   } catch { throw new ReviewError(503, 'AI_UNAVAILABLE'); }
 }
 
