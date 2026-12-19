@@ -3,7 +3,7 @@
 Standalone Node.js 20+ HTTP service. No dependencies, no wallet/private keys and no payment authority. It reads a **public** GitHub commit diff using GitHub's API, sends bounded evidence to a configured Google Gemini model and generates a Turkish advisory report (positive, negative, unknown). It does not execute any code, access private repositories, inspect arbitrary demo links, or verify whether tests really passed.
 
 ## Run locally
-Copy .env.example to .env and set REVIEW_SERVICE_TOKEN to a long random server-only secret, GEMINI_API_KEY to your Google AI Studio key and GEMINI_MODEL (default gemini-4-hydrogen) to a model available in your account supporting structured output.
+Copy .env.example to .env and set REVIEW_SERVICE_TOKEN to a long random server-only secret, GEMINI_API_KEY to your Google AI Studio key and GEMINI_MODEL (default gemini-3.5-flash-lite) to a model available in your account supporting structured output.
 ```sh
 cd backend/ai-review
 npm test

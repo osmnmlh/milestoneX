@@ -1,6 +1,6 @@
 // Explicit opt-in live provider check: synthetic evidence, no publication or chain write.
 import { askModel, validateFindings } from './review.mjs';
-const { GEMINI_API_KEY: apiKey, GEMINI_MODEL: model = 'gemini-4-hydrogen' } = process.env;
+const { GEMINI_API_KEY: apiKey, GEMINI_MODEL: model = 'gemini-3.5-flash-lite' } = process.env;
 const criteria = ['Cüzdan bağlantısı için kod eklenmesi'];
 const files = [{path:'wallet.ts',status:'modified',patch:'+export const connect = () => wallet.connect();'}];
 const evidenceUrl = 'https://github.com/example/demo/commit/' + 'a'.repeat(40);
