@@ -2,7 +2,7 @@
 import Link from "next/link";
 import type { Abi } from "viem";
 import { useConnect } from "wagmi";
-import { ArrowUpRight, Briefcase, Gavel, Layers, RotateCcw, Wallet } from "lucide-react";
+import { ArrowUpRight, Gavel, RotateCcw, Wallet } from "lucide-react";
 import { MilestoneEscrowAbi } from "@/lib/contracts";
 import { fmtAmount, STATE_TR, UNIT } from "@/lib/labels";
 import { useTx } from "@/lib/tx";
@@ -36,8 +36,8 @@ export default function Portfolio() {
     <div className="pb-10 pt-14 md:pt-20">
       <div className="animate-fade-up">
         <Eyebrow>Portföyüm</Eyebrow>
-        <h1 className="mt-4 font-poster text-[clamp(48px,7vw,96px)] uppercase leading-[0.92] tracking-[0.005em] [text-shadow:4px_5px_0_#14071f]">
-          Desteklediğin <span className="text-sunset">projeler</span>
+        <h1 className="mt-4 font-poster text-[clamp(48px,7vw,96px)] uppercase leading-[0.92] tracking-[0.005em] ">
+          Desteklediğin <span className="text-accent">projeler</span>
         </h1>
         <p className="mt-5 max-w-xl text-[17px] leading-[1.65] text-ink-2">Katkıların, hak birimlerin ve iade edilebilir tutarların; hepsi zincirden.</p>
       </div>
@@ -56,16 +56,18 @@ export default function Portfolio() {
         </Reveal>
       ) : (
         <>
-          <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
-            <Tile icon={<Briefcase />} label={`Toplam katkı (${UNIT})`} value={fmtAmount(totalIn)} delay={0} />
-            <Tile icon={<Layers />} label="Hak birimi olan proje" value={String(withRights)} delay={60} />
-            <Tile icon={<Gavel />} label="Oy bekleyen kademe" value={String(pendingVotes)} delay={120} tone={pendingVotes ? "warn" : undefined} />
-            <Tile icon={<RotateCcw />} label={`İade edilebilir (${UNIT})`} value={fmtAmount(totalRefundable)} delay={180} tone={totalRefundable ? "good" : undefined} />
-          </div>
+          <Reveal className="mt-12 border-y border-line-strong">
+            <dl className="grid grid-cols-2 md:grid-cols-4 md:divide-x md:divide-line">
+              <Tile label={`Toplam katkı (${UNIT})`} value={fmtAmount(totalIn)} />
+              <Tile label="Hak birimi olan proje" value={String(withRights)} />
+              <Tile label="Oy bekleyen kademe" value={String(pendingVotes)} tone={pendingVotes ? "warn" : undefined} />
+              <Tile label={`İade edilebilir (${UNIT})`} value={fmtAmount(totalRefundable)} tone={totalRefundable ? "good" : undefined} />
+            </dl>
+          </Reveal>
 
-          <Reveal className="mt-4">
-            <div className="bento overflow-hidden">
-              <div className="hidden grid-cols-[1.6fr_1fr_1fr_1fr_1.2fr] gap-4 border-b border-line px-6 py-3 text-xs text-muted md:grid">
+          <Reveal className="mt-10">
+            <div className="overflow-hidden">
+              <div className="hidden grid-cols-[1.6fr_1fr_1fr_1fr_1.2fr] gap-4 border-b border-line py-3 text-[12px] font-semibold uppercase tracking-[0.14em] text-muted md:grid">
                 <span>Proje</span>
                 <span className="text-right">Katkın</span>
                 <span className="text-right">Hak birimin</span>
@@ -73,7 +75,7 @@ export default function Portfolio() {
                 <span className="text-right">Hızlı işlem</span>
               </div>
               {backed.length === 0 ? (
-                <p className="px-6 py-12 text-center text-sm text-muted">
+                <p className="py-12 text-sm text-muted">
                   Henüz bir projeyi desteklemedin.{" "}
                   <Link href="/#projeler" className="font-medium text-accent hover:text-accent-strong">
                     Projelere göz at
@@ -87,7 +89,7 @@ export default function Portfolio() {
                     return (
                       <li
                         key={x.project.address}
-                        className="grid grid-cols-2 items-center gap-x-4 gap-y-2 border-b border-line px-6 py-4 transition-colors last:border-0 hover:bg-sunken/40 md:grid-cols-[1.6fr_1fr_1fr_1fr_1.2fr]"
+                        className="grid grid-cols-2 items-center gap-x-4 gap-y-2 border-b border-line py-5 transition-colors md:grid-cols-[1.6fr_1fr_1fr_1fr_1.2fr]"
                       >
                         <Link href={`/p/${x.project.address}`} className="group col-span-2 md:col-span-1">
                           <p className="flex items-center gap-1 font-medium">
@@ -150,17 +152,14 @@ export default function Portfolio() {
   );
 }
 
-function Tile({ icon, label, value, delay, tone }: { icon: React.ReactNode; label: string; value: string; delay: number; tone?: "good" | "warn" }) {
+function Tile({ label, value, tone }: { label: string; value: string; tone?: "good" | "warn" }) {
   return (
-    <Reveal delay={delay}>
-      <div className="bento h-full p-6">
-        <span className="flex size-9 items-center justify-center rounded-xl bg-white/[0.06] text-gold [&>svg]:size-[18px] [&>svg]:stroke-[1.75]">{icon}</span>
-        <p className="mt-4 text-xs text-muted">{label}</p>
-        <p className={`mt-1 font-display text-2xl font-medium tabular-nums tracking-[-0.03em] ${tone === "good" ? "text-money" : tone === "warn" ? "text-warn" : ""}`}>
-          {value}
-        </p>
-      </div>
-    </Reveal>
+    <div className="py-6 md:px-8 md:first:pl-0">
+      <dt className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted">{label}</dt>
+      <dd className={`mt-2 font-display text-3xl font-semibold tabular-nums tracking-[-0.03em] ${tone === "good" ? "text-good" : tone === "warn" ? "text-warn" : ""}`}>
+        {value}
+      </dd>
+    </div>
   );
 }
 

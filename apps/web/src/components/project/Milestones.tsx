@@ -124,7 +124,7 @@ function Node({ status, current }: { status: number; current: boolean }) {
   const base = "relative z-10 mt-3 flex size-9 shrink-0 items-center justify-center rounded-full";
   if (status === 2)
     return (
-      <span className={`${base} bg-good text-[#062517] shadow-[0_0_16px_rgb(59_226_154/0.5)]`}>
+      <span className={`${base} bg-good text-[#062517]`}>
         <Check className="size-4" strokeWidth={3} />
       </span>
     );
@@ -138,7 +138,7 @@ function Node({ status, current }: { status: number; current: boolean }) {
     return (
       <span className={`${base} bg-accent-soft ring-1 ring-accent-line`}>
         <span className="absolute inset-0 animate-ping rounded-full bg-accent/25" />
-        <span className="size-3 rounded-full bg-accent shadow-[0_0_12px_#ff3d9a]" />
+        <span className="size-3 rounded-full bg-accent" />
       </span>
     );
   return (

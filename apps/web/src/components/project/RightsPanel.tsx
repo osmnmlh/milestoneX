@@ -26,7 +26,7 @@ export function RightsPanel({ data }: { data: ProjectData }) {
           <span className="tabular-nums">%{vested.toFixed(0)}</span>
         </div>
         <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-sunken">
-          <div className="h-full rounded-full bg-[linear-gradient(90deg,#9b6bff,#ff3d9a)] transition-[width] duration-1000 ease-[var(--ease-soft)]" style={{ width: `${vested}%` }} />
+          <div className="h-full rounded-full bg-accent transition-[width] duration-1000 ease-[var(--ease-soft)]" style={{ width: `${vested}%` }} />
         </div>
       </div>
       <p className="mt-4 text-[13px] leading-relaxed text-muted">

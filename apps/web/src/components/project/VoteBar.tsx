@@ -26,7 +26,7 @@ export function VoteBar({
     <div>
       <div className="relative h-3 overflow-hidden rounded-full bg-white/[0.07]">
         <div
-          className="absolute inset-y-0 left-0 bg-good shadow-[0_0_12px_rgb(59_226_154/0.6)] transition-[width] duration-500 ease-[var(--ease-spring)]"
+          className="absolute inset-y-0 left-0 bg-good transition-[width] duration-500 ease-[var(--ease-spring)]"
           style={{ width: `${y}%` }}
         />
         <div

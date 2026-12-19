@@ -52,7 +52,7 @@ function Project({ escrow }: { escrow: Address }) {
             <Users className="size-3.5" strokeWidth={2} /> {p.backers?.toString() ?? "…"} destekçi
           </Badge>
         </div>
-        <h1 className="mt-5 font-poster text-[clamp(48px,7vw,96px)] uppercase leading-[0.92] tracking-[0.005em] [text-shadow:4px_5px_0_#14071f]">
+        <h1 className="mt-5 font-poster text-[clamp(48px,7vw,96px)] uppercase leading-[0.92] tracking-[0.005em]">
           {p.name ?? <span className="text-faint">Yükleniyor…</span>}
         </h1>
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted">
@@ -62,34 +62,29 @@ function Project({ escrow }: { escrow: Address }) {
         </div>
       </header>
 
-      {/* Stats bento */}
-      <div className="mt-10 grid gap-4 md:grid-cols-4 md:gap-5">
-        <Reveal className="md:col-span-2">
-          <div className="bento h-full p-6 md:p-8">
-            <p className="text-[13px] text-muted">Toplanan</p>
-            <p className="mt-3 font-display text-5xl font-semibold tabular-nums tracking-[-0.04em]">
+      {/* Ledger strip: one row of figures, ruled, no cards */}
+      <Reveal className="mt-12 border-y border-line-strong">
+        <dl className="grid divide-line md:grid-cols-[1.6fr_1fr_1fr] md:divide-x">
+          <div className="py-7 md:pr-10">
+            <dt className="text-[12px] font-semibold uppercase tracking-[0.18em] text-muted">Toplanan</dt>
+            <dd className="mt-3 font-display text-5xl font-semibold tabular-nums tracking-[-0.04em]">
               {fmtAmount(p.funded)}
-              <span className="text-xl text-muted"> / {fmtAmount(p.target)} {UNIT}</span>
-            </p>
-            <div className="mt-6 h-2.5 overflow-hidden rounded-full bg-white/[0.07]">
-              <div
-                className="h-full rounded-full bg-[linear-gradient(90deg,#9b6bff,#ff3d9a_60%,#ff8a3d)] shadow-[0_0_14px_rgb(255_61_154/0.6)] transition-[width] duration-1000 ease-[var(--ease-soft)]"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-            <p className="mt-2 text-xs tabular-nums text-muted">%{progress.toFixed(0)} fonlandı</p>
+              <span className="text-xl font-normal text-muted"> / {fmtAmount(p.target)} {UNIT}</span>
+            </dd>
           </div>
-        </Reveal>
-        <Reveal delay={80}>
-          <Stat label="Kurucuya ödenen" value={fmtAmount(p.released)} tone="good" />
-        </Reveal>
-        <Reveal delay={160}>
-          <Stat label="Escrow'da kilitli" value={fmtAmount(inEscrow)} />
-        </Reveal>
-      </div>
+          <Figure label="Kurucuya ödenen" value={fmtAmount(p.released)} tone="good" />
+          <Figure label="Kasada kilitli" value={fmtAmount(inEscrow)} />
+        </dl>
+        <div className="relative h-1 bg-white/[0.06]">
+          <div
+            className="absolute inset-y-0 left-0 bg-accent transition-[width] duration-1000 ease-[var(--ease-soft)]"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+      </Reveal>
 
-      <div className="mt-4 grid items-start gap-4 md:mt-5 md:gap-5 lg:grid-cols-3">
-        <Reveal className="lg:col-span-2">
+      <div className="mt-10 grid items-start gap-5 md:mt-14 md:gap-8 lg:grid-cols-[1.6fr_1fr]">
+        <Reveal>
           <Milestones data={data} />
         </Reveal>
         <div className="space-y-4 md:space-y-5 lg:sticky lg:top-20">
@@ -108,14 +103,13 @@ function Project({ escrow }: { escrow: Address }) {
   );
 }
 
-function Stat({ label, value, tone }: { label: string; value: string; tone?: "good" }) {
+function Figure({ label, value, tone }: { label: string; value: string; tone?: "good" }) {
   return (
-    <div className="bento flex h-full flex-col justify-between p-6 md:p-8">
-      <p className="text-[13px] text-muted">{label}</p>
-      <p className="mt-8 font-display text-4xl font-semibold tabular-nums tracking-[-0.04em]">
-        <span className={tone === "good" ? "text-money" : ""}>{value}</span>
-        {" "}<span className="text-base text-muted">{UNIT}</span>
-      </p>
+    <div className="border-t border-line py-7 md:border-t-0 md:px-10">
+      <dt className="text-[12px] font-semibold uppercase tracking-[0.18em] text-muted">{label}</dt>
+      <dd className="mt-3 font-display text-4xl font-semibold tabular-nums tracking-[-0.04em]">
+        <span className={tone === "good" ? "text-good" : ""}>{value}</span> <span className="text-base font-normal text-muted">{UNIT}</span>
+      </dd>
     </div>
   );
 }

@@ -8,7 +8,7 @@ export function LogoMark({ className = "size-8" }: { className?: string }) {
           <stop offset="1" stopColor="#ff8a3d" />
         </linearGradient>
       </defs>
-      <rect width="32" height="32" rx="9" fill="url(#mx-tile)" />
+      <rect width="32" height="32" rx="9" fill="#ff3d9a" />
       <rect x="7" y="19" width="5" height="6" rx="1.5" fill="#14071f" opacity="0.45" />
       <rect x="13.5" y="14" width="5" height="11" rx="1.5" fill="#14071f" opacity="0.7" />
       <rect x="20" y="8" width="5" height="17" rx="1.5" fill="#14071f" />
@@ -21,7 +21,7 @@ export function Wordmark() {
     <span className="flex items-center gap-2.5">
       <LogoMark />
       <span lang="en" className="font-poster text-[22px] uppercase leading-none tracking-[0.02em] text-ink">
-        Milestone<span className="text-sunset">X</span>
+        Milestone<span className="text-accent">X</span>
       </span>
     </span>
   );

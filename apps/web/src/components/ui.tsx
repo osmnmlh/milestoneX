@@ -4,11 +4,11 @@ type Variant = "primary" | "secondary" | "ghost" | "good" | "bad";
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    "text-white bg-[linear-gradient(100deg,#ff3d9a,#ff6a5c_55%,#ff8a3d)] shadow-[0_8px_24px_-8px_rgb(255_61_154/0.7),inset_0_1px_0_rgb(255_255_255/0.25)] hover:brightness-110 hover:shadow-[0_12px_30px_-8px_rgb(255_61_154/0.85),inset_0_1px_0_rgb(255_255_255/0.25)]",
+    "text-white bg-accent hover:bg-accent-strong",
   secondary:
     "text-ink bg-white/[0.06] border border-line-strong backdrop-blur hover:bg-white/[0.1] hover:border-white/25",
   ghost: "text-ink-2 hover:bg-white/[0.06] hover:text-ink",
-  good: "text-[#062517] bg-good shadow-[0_8px_24px_-10px_rgb(59_226_154/0.8)] hover:brightness-110",
+  good: "text-[#062517] bg-good hover:brightness-110",
   bad: "text-bad bg-bad-soft border border-bad/30 hover:bg-bad/20",
 };
 
@@ -51,7 +51,7 @@ export function Badge({ tone = "neutral", children, className = "" }: { tone?: T
 
 /** Script-font eyebrow above section titles (neon sign feel). */
 export function Eyebrow({ children }: { children: ReactNode }) {
-  return <p className="font-script text-[26px] leading-none text-accent-strong [text-shadow:0_0_18px_rgb(255_61_154/0.55)]">{children}</p>;
+  return <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-muted">{children}</p>;
 }
 
 /** Poster headline: condensed, uppercase, gradient. */

@@ -285,7 +285,7 @@ export function ActionPanel({ data }: { data: ProjectData }) {
 
   return (
     <div key={pulse} className={`bento p-6 md:p-7 ${pulse ? "pulse-confirm" : ""}`}>
-      <p className="mb-5 font-script text-2xl leading-none text-accent-strong">İşlemler</p>
+      <p className="mb-5 text-[12px] font-semibold uppercase tracking-[0.2em] text-muted">İşlemler</p>
       {body}
     </div>
   );

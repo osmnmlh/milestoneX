@@ -1,29 +1,26 @@
-import { BadgeCheck, CircleDollarSign, FileUp, Vote } from "lucide-react";
 import { Reveal } from "../Reveal";
 import { SectionHead } from "../SectionHead";
 
 const STEPS = [
-  { icon: CircleDollarSign, title: "Fonla", text: "Destekçiler hedefe ulaşana kadar projeye katkı yapar. Hedef dolunca ağırlıklar donar." },
-  { icon: FileUp, title: "Kanıt gönder", text: "Kurucu kademeyi bitirir, kanıt bağlantısını ve hash'ini zincire yazar." },
-  { icon: Vote, title: "Oyla", text: "Destekçiler katkılarıyla orantılı oy verir. Oylama penceresi süreyle sınırlı." },
-  { icon: BadgeCheck, title: "Öde ya da iade et", text: "Onay: ödeme + haklar tek işlemde. Ret: kalan para destekçilere iade edilebilir." },
+  { title: "Fonla", text: "Destekçiler hedefe ulaşana kadar katkı yapar. Hedef dolunca ağırlıklar donar." },
+  { title: "Kanıt gönder", text: "Kurucu kademeyi bitirir; kanıt bağlantısını ve hash'ini zincire yazar." },
+  { title: "Oyla", text: "Destekçiler katkılarıyla orantılı oy verir. Pencere süreyle sınırlı." },
+  { title: "Öde ya da iade et", text: "Onay: ödeme + haklar tek işlemde. Ret: kalan para destekçiye açılır." },
 ];
 
 export function HowItWorks() {
   return (
-    <section id="nasil" className="scroll-mt-20 py-24 md:py-32">
-      <SectionHead eyebrow="Nasıl çalışır" lines={["Dört adım.", <span key="2" className="text-sunset">Hepsi zincirde.</span>]} />
-      <ol className="mt-14 grid gap-4 md:mt-16 md:grid-cols-4 md:gap-5">
+    <section id="nasil" className="scroll-mt-20 py-24 md:py-36">
+      <SectionHead index="02" eyebrow="Nasıl çalışır" lines={["Dört adım.", <span key="2" className="text-accent">Hepsi zincirde.</span>]} />
+      <ol className="relative mt-16 grid gap-12 md:mt-24 md:grid-cols-4 md:gap-8">
+        {/* the rail the steps hang from */}
+        <span aria-hidden className="absolute left-0 right-0 top-[7px] hidden h-px bg-[linear-gradient(90deg,#ff3d9a,#ff8a3d_50%,rgb(255_255_255/0.12))] md:block" />
         {STEPS.map((s, i) => (
-          <Reveal as="li" key={s.title} delay={i * 90}>
-            <div className="bento bento-hover group h-full p-7">
-              <div className="flex items-center justify-between">
-                <s.icon className="size-7 text-gold transition-transform duration-300 ease-[var(--ease-spring)] group-hover:scale-110" strokeWidth={1.6} />
-                <span className="font-poster text-4xl leading-none text-white/10 transition-colors duration-300 group-hover:text-accent/40">0{i + 1}</span>
-              </div>
-              <h3 className="mt-10 font-display text-xl font-semibold tracking-[-0.02em]">{s.title}</h3>
-              <p className="mt-2 text-sm leading-[1.6] text-muted">{s.text}</p>
-            </div>
+          <Reveal as="li" key={s.title} delay={i * 90} className="relative">
+            <span className="relative z-10 block size-[15px] rounded-full border-2 border-canvas bg-accent ring-1 ring-accent" />
+            <p className="mt-6 font-poster text-6xl leading-none text-white/[0.12]">{String(i + 1).padStart(2, "0")}</p>
+            <h3 className="mt-4 font-display text-xl font-semibold tracking-[-0.02em]">{s.title}</h3>
+            <p className="mt-2 max-w-[260px] text-[15px] leading-[1.65] text-muted">{s.text}</p>
           </Reveal>
         ))}
       </ol>
