@@ -197,7 +197,7 @@ contract MilestoneEscrowTest is Test {
 
     function test_funding_closes_after_deadline_or_startWork() public {
         vm.prank(A);
-        uint256 id = e.propose(_arr(1 ether, 1 ether, 1 ether), 1000, uint64(t0 + 30 hours));
+        uint256 id = e.propose(_arr(1 ether, 1 ether, 1 ether), 1000, uint64(t0 + 23 hours));
         vm.prank(F);
         e.accept(id);
         vm.warp(t0 + 24 hours + 1);
@@ -207,7 +207,7 @@ contract MilestoneEscrowTest is Test {
         e.fund{value: 3 ether}(id);
         vm.prank(A);
         vm.expectRevert(MilestoneEscrow.WrongState.selector);
-        e.propose(_arr(1, 1, 1), 1, uint64(t0 + 30 hours));
+        e.propose(_arr(1, 1, 1), 1, uint64(t0 + 23 hours));
     }
 
     function test_startWork_needs_funds_and_founder() public {
@@ -601,6 +601,38 @@ contract MilestoneEscrowTest is Test {
         assertGt(A.balance, 0);
     }
 
+    function test_unfunded_or_closed_offers_cannot_exit_and_drain() public {
+        _o(A, 10 ether, 10 ether, 10 ether, 100_000);
+        vm.prank(B);
+        uint256 id = e.propose(_arr(10 ether, 10 ether, 10 ether), 100_000, uint64(block.timestamp + 1 hours));
+        vm.prank(F);
+        e.accept(id);
+        vm.prank(B);
+        vm.expectRevert(MilestoneEscrow.WrongState.selector);
+        e.exit(id); // accepted, never funded
+        vm.prank(B);
+        e.closeOffer(id);
+        vm.prank(B);
+        vm.expectRevert(MilestoneEscrow.WrongState.selector);
+        e.exit(id); // closed
+        _assertConserved(e);
+        assertEq(address(e).balance, 30 ether);
+    }
+
+    function test_offer_expiry_capped_and_closable_after_funding_ends() public {
+        vm.prank(A);
+        vm.expectRevert(MilestoneEscrow.InvalidOffer.selector);
+        e.propose(_arr(1, 1, 1), 1, uint64(t0 + 24 hours + 1));
+        vm.prank(A);
+        uint256 id = e.propose(_arr(1, 1, 1), 1, uint64(t0 + 24 hours));
+        vm.prank(F);
+        e.accept(id);
+        vm.warp(t0 + 24 hours + 1);
+        vm.prank(C);
+        e.closeOffer(id);
+        assertEq(e.rightsReserved(), 0);
+    }
+
     // ───────── factory ─────────
     function test_factory_requires_founder_sender_and_lists_projects() public {
         ProjectFactory f = new ProjectFactory();
@@ -616,7 +648,7 @@ contract MilestoneEscrowTest is Test {
 
     function test_invalid_config_reverts() public {
         MilestoneEscrow.Config memory c = _cfg(F, _arr(1 ether, 1 ether, 1 ether));
-        c.submitDeadlines[1] = c.submitDeadlines[0] + 10; // < previous + review window
+        c.submitDeadlines[1] = c.submitDeadlines[0] + REVIEW; // needs at least 2x the review window
         vm.expectRevert(MilestoneEscrow.InvalidConfig.selector);
         new MilestoneEscrow(c);
         c = _cfg(F, _arr(1 ether, 0, 1 ether)); // zero minimum

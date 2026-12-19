@@ -150,7 +150,7 @@ contract MilestoneEscrow is ReentrancyGuard {
         ) revert InvalidConfig();
         for (uint256 i; i < n; ++i) {
             if (c.minApprovals[i] == 0) revert InvalidConfig();
-            if (i > 0 && c.submitDeadlines[i] < c.submitDeadlines[i - 1] + c.reviewWindow) {
+            if (i > 0 && c.submitDeadlines[i] < c.submitDeadlines[i - 1] + 2 * uint256(c.reviewWindow)) {
                 revert InvalidConfig();
             }
         }
@@ -177,8 +177,10 @@ contract MilestoneEscrow is ReentrancyGuard {
     {
         if (msg.sender == founder) revert FounderCannotInvest();
         if (!fundingOpen()) revert WrongState();
-        if (amounts.length != phaseCount || rights == 0 || rights > RIGHTS_TOTAL || expiry <= block.timestamp)
-        {
+        if (
+            amounts.length != phaseCount || rights == 0 || rights > RIGHTS_TOTAL || expiry <= block.timestamp
+                || expiry > fundingDeadline
+        ) {
             revert InvalidOffer();
         }
         uint256[] memory cum = new uint256[](phaseCount + 1);
@@ -336,7 +338,7 @@ contract MilestoneEscrow is ReentrancyGuard {
     function exit(uint256 id) external nonReentrant {
         Position storage p = _pos(id);
         if (msg.sender != p.investor) revert NotInvestor();
-        if (reviewing) revert WrongState();
+        if (reviewing || p.status != OfferStatus.Funded) revert WrongState();
         bool prot = ended != End.None || p.approvedCount < phase;
         uint256 unc = _uncommitted(p);
         uint256 fee = prot ? 0 : Math.mulDiv(unc, feeBps(phase), BPS);
@@ -471,7 +473,7 @@ contract MilestoneEscrow is ReentrancyGuard {
     function _exit(uint256 id, Position storage p, uint256 fee, bool prot) private returns (uint256 refund) {
         uint256 committed = p.approvedCount < phase ? p.approvedCount : phase;
         uint256 unc = p.total - p.cum[committed];
-        if (p.exited || unc == 0) revert NothingToRefund();
+        if (p.status != OfferStatus.Funded || p.exited || unc == 0) revert NothingToRefund();
         p.exited = true;
         // release only the unearned part of the reservation; committed tranches keep their rights
         rightsReserved -= p.rights - Math.mulDiv(p.rights, p.cum[committed], p.total);
