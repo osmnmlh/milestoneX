@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import type { Address } from "viem";
 import { useAccount, useReadContract, useReadContracts } from "wagmi";
 import { ADDR, MilestoneEscrowAbi, MockUSDAbi, ProjectRightsAbi } from "@/lib/contracts";
@@ -9,6 +10,8 @@ const LIVE = { refetchInterval: 1500 };
 /** All on-chain state the project page needs, batched and polled (~1.5 s, Monad blocks are 300 ms). */
 export function useProject(escrow: Address) {
   const { address } = useAccount();
+  // Optimistic vote: shown in the bars immediately, rolled back if the tx fails.
+  const [optimisticVote, setOptimisticVote] = useState<{ index: number; support: boolean; weight: bigint } | null>(null);
   const e = { address: escrow, abi: MilestoneEscrowAbi } as const;
 
   const core = useReadContracts({
@@ -103,6 +106,8 @@ export function useProject(escrow: Address) {
     loading: core.isLoading,
     notFound: !!core.data && core.data[0]?.status === "failure",
     refetchAll,
+    optimisticVote,
+    setOptimisticVote,
   };
 }
 

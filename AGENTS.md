@@ -39,8 +39,8 @@ Some choices belong to the team, not to agents. They are listed in `docs/DECISIO
 
 ## Repo layout
 ```
-contracts/   Foundry. src/: ProjectFactory, MilestoneEscrow (payment), ProjectRights (share), MockUSD
-             test/: 22 tests incl. fuzz (draft v0 — see CONTRACT_SPEC "status")
+contracts/   Foundry. src/: ProjectFactory, MilestoneEscrow v1 (native MON payment + rights ledger)
+             test/: 27 tests incl. fuzz (see CONTRACT_SPEC "v1 implementation notes")
              script/: Deploy.s.sol, export-abi.sh (→ apps/web/src/abi)
 apps/web/    Next.js 15 + TS + Tailwind + wagmi v2/viem. Skeleton: wallet bar, project list, project page
 docs/        product, spec, decisions, monad, demo, team
@@ -52,7 +52,7 @@ docs/        product, spec, decisions, monad, demo, team
 ```bash
 # contracts
 cd contracts && forge fmt --check && forge build && forge test -vv
-./script/export-abi.sh                       # after any ABI change
+./script/export-abi.sh                       # after any ABI change (writes apps/web/src/abi/v1)
 forge script script/Deploy.s.sol --rpc-url monad_testnet --account monad-deployer --broadcast
 # web
 cd apps/web && cp .env.example .env.local && npm i && npm run dev
@@ -74,7 +74,7 @@ unavailable until returned. Avoid redundant writes and blind retries.
    (`apps/web/src/lib/tx.ts`). Never send huge default limits.
 2. **Reserve balance:** a 2nd tx from the same EOA within ~3 blocks (~0.9 s) may be excluded or
    revert (and still pay gas), especially when balance < 10 MON. Always await the receipt before
-   the next tx from that wallet; prefer one-tx flows (e.g. `fundWithPermit`).
+   the next tx from that wallet; prefer one-tx flows (`fund(id)` is one tx).
 3. **Time = `block.timestamp`**, never `block.number` (300 ms blocks; TIMESTAMP is 1 s granular).
 4. **No `transfer()`/`send()`**; use SafeERC20 / call.
 5. **One escrow + rights contract per project.** No global hot storage in fund/vote/payout paths —

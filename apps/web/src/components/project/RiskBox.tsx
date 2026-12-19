@@ -2,7 +2,7 @@ import { ShieldAlert } from "lucide-react";
 
 export function RiskBox({ mode }: { mode?: number }) {
   return (
-    <div className="rounded-[var(--radius-card)] border border-line bg-sunken/60 p-6">
+    <div className="rounded-[var(--radius-card)] border border-warn/25 bg-warn-soft/40 p-6 md:p-7">
       <div className="flex items-center gap-2">
         <ShieldAlert className="size-5 text-warn" strokeWidth={1.75} />
         <p className="font-medium">Riskleri bil</p>

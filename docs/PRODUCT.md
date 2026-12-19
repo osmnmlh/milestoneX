@@ -1,43 +1,24 @@
-# Product & scope
+# Product & scope — decision freeze
 
-> **2026-12-19 karar güncellemesi:** Hedef finansman varlığı native testnet MON. Her yatırımcı kendi payına onay verir; minimum aşama bütçesi dolana kadar fon kilitli kalır ve süre sonunda eşik sağlanmazsa yatırımcı iade alabilir. Ödeme gerçekleştiğinde önceden karşılıklı kabul edilen anlaşmaya göre yatırımcı hakları otomatik güncellenir. Aşama kanıtı ve AI incelemesi planlanır; AI yetkisi henüz kararlaştırılmadı. Aşağıdaki MockUSD, çoğunluk oylaması ve eski dağıtım akışları mevcut eski uygulamayı anlatır; yeni kararlarla uyumlu değildir. Kod, test, ABI ve demo henüz uyarlanmadı.
+**Fund progress, not promises.** Student founders and indie developers negotiate project funding with backers. Native testnet MON is held in isolated project escrows. Every investor controls only their own funds.
 
+## MVP target
+1. Investor chooses exact MON amount and phase allocation; founder accepts fixed project-right terms. No monetary funding cap: targets are minimums/indicators, and a phase may receive more than planned.
+2. Founder submits GitHub commit or demo evidence. AI reviews a public commit and summarizes positive, negative and unknown findings in Turkish; the report is advisory, with source references and a verifiable hash if anchored. If unavailable, investor can review evidence manually.
+3. Investor approves their own tranche; minimum approved phase budget unlocks authorized claims. Actual payment and agreed rights vest atomically. An investor can reject/exit with their remaining uncommitted funds while others continue. No dilution of agreed rights.
+4. Simple pre-created demo campaigns, real Monad testnet transactions, explorer links and 3-minute video. Small demo amounts are only presets; no funding cap.
 
-**Target users:** student founders, indie developers, early backers, supporters, campus incubators.
+## Differentiation
+- Personal approval rather than whale-controlled majority.
+- Negotiated fixed rights and milestone-based atomic vesting.
+- Flexible funding above targets and optional testnet allocation suggestion.
+- Evidence-based AI report with limitations and integrity commitment; AI has no payment authority.
+- Independent escrow state fits Monad parallel execution; show only verified measurements.
 
-**Problem.** Small teams can't raise small checks; backers don't give because money disappears
-with no accountability. Escrow-only tools (e.g. Smart Invoice) serve one client ↔ one contractor;
-crowdfunding dApps release funds but hand out rights up front or protect only one side.
+- Phase-based voluntary-exit fee (5% / 3% / 1% for three phases); protected refunds have no fee. Actual enforcement pending v1 contracts.
 
-**Promise.** Capital is locked per project. Each milestone release is a collective decision of the
-backers, weighted by capital. Payment and project rights move together, atomically. If the project
-stops, backers pull back the unspent part. Released money and earned rights are final for the founder.
-
-## Differentiators (originality)
-1. **Rights follow money** — rights vest only as capital is released; nobody owns a stake in unspent cash.
-2. **Two-sided protection** — pro-rata refund of unspent funds for backers; finality of released
-   tranches (+ optional optimistic mode against voter apathy) for founders.
-3. **Micro-backer scale** — sub-cent fees and sub-second finality make 10-dollar backers and
-   frequent votes practical (see docs/MONAD.md).
-
-## Priorities
-**P0 (MVP — must have):** 3-milestone campaign (pre-deployed) · fund with test stablecoin ·
-exact target / frozen weights · submit evidence URL+hash · capital-weighted vote · atomic payout +
-rights checkpoint · cancel + pull refund · explorer links · clean web UI that records well ·
-3-minute demo video.
-
-**P1:** project directory, portfolio, gas-cost-per-action + parallel-pools measurement (real
-numbers for the video), one-tx `fundWithPermit` in UI.
-
-**P2 (roadmap only, not built today):** create-project form, audience/QR flows, arbiter/disputes, real stablecoins (USDC), attestations, identity/KYC
-via licensed platforms, quadratic weighting, indexer, secondary-transfer rules.
-
-## Non-goals / disclaimers
-- ProjectRights are **non-transferable testnet project-right units** — not legal equity, no
-  financial return, no guaranteed protection. In Turkey share-based crowdfunding goes through
-  SPK-listed platforms; MilestoneX is positioned as the transparent escrow/milestone engine.
-- An evidence hash proves *commitment* to a document, not the quality of the work.
-- Majority/no-quorum risks and fund-lock deadlines must be disclosed in the UI.
+## Scope boundaries
+Testnet only. Rights are non-transferable protocol units, not legal equity or guaranteed returns. AI cannot establish truth or optimal real-world investment. No second-model pipeline, arbitration, secondary market or full project-creation form for this MVP. Clearly label mock portfolio history. See DECISIONS.md and CONTRACT_SPEC.md for exact terms. The legacy v0 contract and web ABI need migration; backend PR #25 is not yet fully integrated.
 
 ## Prior art (researched)
 | Project | What it does | Gap we fill |

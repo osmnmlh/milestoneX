@@ -15,8 +15,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="min-h-dvh">
         <Providers>
           <ConnectBar />
-          <main className="mx-auto max-w-6xl px-5">{children}</main>
-          <Footer />
+          <div className="stage-dim">
+            <main className="mx-auto max-w-6xl px-5">{children}</main>
+            <Footer />
+          </div>
         </Providers>
       </body>
     </html>

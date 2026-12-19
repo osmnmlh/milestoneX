@@ -1,6 +1,6 @@
 "use client";
-import { useState } from "react";
-import { keccak256, parseUnits, toHex, type Abi, type Address } from "viem";
+import { useCallback, useState } from "react";
+import { formatUnits, keccak256, parseUnits, toHex, type Abi, type Address } from "viem";
 import { useAccount, useConnect } from "wagmi";
 import {
   Ban,
@@ -19,6 +19,7 @@ import { ADDR, MilestoneEscrowAbi, MockUSDAbi, USD_DECIMALS } from "@/lib/contra
 import { fmtAmount, UNIT } from "@/lib/labels";
 import { useTx } from "@/lib/tx";
 import { fmtCountdown, useNow } from "@/lib/useNow";
+import { Sheet } from "../Sheet";
 import { Button } from "../ui";
 import type { ProjectData } from "./useProject";
 
@@ -32,6 +33,9 @@ export function ActionPanel({ data }: { data: ProjectData }) {
   const now = useNow();
   const [amount, setAmount] = useState("10");
   const [proof, setProof] = useState("");
+  const [sheet, setSheet] = useState(false);
+  const [pulse, setPulse] = useState(0);
+  const closeSheet = useCallback(() => setSheet(false), []);
 
   const cur = p.current !== undefined ? milestones?.[Number(p.current)] : undefined;
 
@@ -39,6 +43,9 @@ export function ActionPanel({ data }: { data: ProjectData }) {
     if (!user.address) return;
     try {
       await tx.send({ address, abi, functionName, args, account: user.address, label });
+      // Pulse to confirm: ring around the panel once the receipt lands
+      setPulse((n) => n + 1);
+      setTimeout(() => setPulse(0), 1900);
     } finally {
       await refetchAll();
     }
@@ -69,7 +76,22 @@ export function ActionPanel({ data }: { data: ProjectData }) {
     // approve + fund = two txs from one wallet; run() awaits each receipt (Monad reserve-balance rule).
     if ((user.allowance ?? 0n) < amt) await run("Harcama onayı", ADDR.usd!, MockUSDAbi as Abi, "approve", [escrow, amt]);
     await esc("Fonlama", "fund", [amt]);
+    setSheet(false);
   }
+
+  async function vote(support: boolean) {
+    if (p.current === undefined) return;
+    data.setOptimisticVote({ index: Number(p.current), support, weight: user.contribution ?? 0n });
+    try {
+      await esc(support ? "Onay oyu" : "Ret oyu", "vote", [support]);
+    } catch {
+      /* rolled back below; the toast explains why */
+    } finally {
+      data.setOptimisticVote(null);
+    }
+  }
+  const voted = user.voted || !!data.optimisticVote;
+  const presets = ["10", "25", "50"];
 
   // ---------- render ----------
   let body: React.ReactNode;
@@ -90,25 +112,12 @@ export function ActionPanel({ data }: { data: ProjectData }) {
         ) : fundingOpen ? (
           <div>
             <Title icon={<CircleDollarSign />}>Projeyi fonla</Title>
-            <div className="mt-4 flex items-center rounded-2xl border border-line bg-surface px-4 transition-colors focus-within:border-accent">
-              <input
-                inputMode="decimal"
-                className="h-12 w-full bg-transparent font-display text-xl tabular-nums outline-none"
-                value={amount}
-                onChange={(x) => setAmount(x.target.value.replace(",", "."))}
-                aria-label="Tutar"
-              />
-              <span className="text-sm text-muted">{UNIT}</span>
-            </div>
-            <div className="mt-2 flex justify-between text-xs text-muted">
-              <span>Bakiye: {fmtAmount(user.usdBalance)}</span>
-              <span>Kalan hedef: {fmtAmount(remaining)}</span>
-            </div>
-            {amt !== undefined && remaining !== undefined && amt > remaining && (
-              <p className="mt-2 text-xs text-warn">Hedefi aşan kısım alınmaz; yalnızca kalan {fmtAmount(remaining)} kabul edilir.</p>
-            )}
-            <Button className="mt-4 w-full" disabled={tx.pending || !amt} onClick={fund}>
-              {tx.pending ? "İşlem sürüyor…" : (user.allowance ?? 0n) < (amt ?? 0n) ? "Onayla ve fonla" : "Fonla"}
+            <p className="mt-2 text-[13px] leading-[1.6] text-muted">
+              Kalan hedef <b className="tabular-nums text-ink">{fmtAmount(remaining)} {UNIT}</b> · fonlama{" "}
+              {fmtCountdown(Number(p.fundingDeadline) - now)} sonra kapanıyor.
+            </p>
+            <Button size="lg" className="mt-5 w-full" disabled={tx.pending} onClick={() => setSheet(true)}>
+              <CircleDollarSign className="size-5" strokeWidth={1.75} /> Fonla
             </Button>
             <Button
               variant="ghost"
@@ -119,9 +128,51 @@ export function ActionPanel({ data }: { data: ProjectData }) {
             >
               <Droplets className="size-4" strokeWidth={1.75} /> Test {UNIT} al
             </Button>
-            <p className="mt-2 text-center text-xs text-faint">
-              Fonlama {fmtCountdown(Number(p.fundingDeadline) - now)} sonra kapanıyor
-            </p>
+            <Sheet open={sheet} onClose={closeSheet} title="Projeyi fonla">
+              <p className="text-sm text-muted">
+                {p.name} · bakiyen <b className="tabular-nums text-ink">{fmtAmount(user.usdBalance)} {UNIT}</b>
+              </p>
+              <div className="mt-5 flex items-center rounded-2xl border border-line-strong bg-black/20 px-5 transition-colors focus-within:border-accent">
+                <input
+                  inputMode="decimal"
+                  autoFocus
+                  className="h-16 w-full bg-transparent font-display text-3xl font-semibold tabular-nums outline-none"
+                  value={amount}
+                  onChange={(x) => setAmount(x.target.value.replace(",", "."))}
+                  aria-label="Tutar"
+                />
+                <span className="text-sm font-medium text-muted">{UNIT}</span>
+              </div>
+              <div className="mt-3 grid grid-cols-4 gap-2">
+                {[...presets, remaining !== undefined ? formatUnits(remaining, USD_DECIMALS) : ""].map((v, i) => (
+                  <button
+                    key={i}
+                    onClick={() => v && setAmount(v)}
+                    className={`h-11 rounded-xl border text-sm font-semibold tabular-nums transition-colors duration-150 ${
+                      amount === v ? "border-accent bg-accent-soft text-accent-strong" : "border-line-strong bg-white/[0.04] text-ink-2 hover:bg-white/[0.08]"
+                    }`}
+                  >
+                    {i === 3 ? "Kalanı" : v}
+                  </button>
+                ))}
+              </div>
+              {amt !== undefined && remaining !== undefined && amt > remaining && (
+                <p className="mt-3 text-xs text-warn">Hedefi aşan kısım alınmaz; yalnızca kalan {fmtAmount(remaining)} kabul edilir.</p>
+              )}
+              <p className="mt-4 text-xs leading-[1.6] text-muted">
+                {(user.allowance ?? 0n) < (amt ?? 0n)
+                  ? "İki adım: önce harcama onayı, makbuz gelince fonlama (Monad'da aynı cüzdandan art arda işlem göndermiyoruz)."
+                  : "Tek işlem. Para proje kasasında kilitli kalır; kademe onaylanmadan kurucuya geçmez."}
+              </p>
+              <div className="mt-6 flex gap-3">
+                <Button variant="secondary" className="flex-1" onClick={closeSheet}>
+                  Vazgeç
+                </Button>
+                <Button className="flex-[2]" disabled={tx.pending || !amt} onClick={fund}>
+                  {tx.pending ? "İşlem sürüyor…" : (user.allowance ?? 0n) < (amt ?? 0n) ? "Onayla ve fonla" : "Fonla"}
+                </Button>
+              </div>
+            </Sheet>
           </div>
         ) : null}
         {fundingExpired && <CancelExpired onClick={() => esc("İptal", "cancelExpired")} pending={tx.pending} text="Fonlama süresi doldu ve hedefe ulaşılmadı." />}
@@ -135,7 +186,7 @@ export function ActionPanel({ data }: { data: ProjectData }) {
             <Title icon={<FileUp />}>Kademe {Number(p.current) + 1} kanıtını gönder</Title>
             <p className="mt-1 text-[13px] text-muted">Bağlantı ve keccak256 hash&apos;i zincire yazılır.</p>
             <input
-              className="mt-4 h-11 w-full rounded-2xl border border-line bg-surface px-4 text-sm outline-none transition-colors focus:border-accent"
+              className="mt-4 h-12 w-full rounded-2xl border border-line-strong bg-black/20 px-4 text-sm outline-none transition-colors focus:border-accent"
               placeholder="https://github.com/…/commit/…"
               value={proof}
               onChange={(x) => setProof(x.target.value)}
@@ -170,23 +221,27 @@ export function ActionPanel({ data }: { data: ProjectData }) {
     const isBacker = (user.contribution ?? 0n) > 0n;
     body = (
       <>
-        {reviewOpen && isBacker && !user.voted ? (
+        {reviewOpen && isBacker && !voted ? (
           <div>
             <Title icon={<Gavel />}>Kademe {Number(p.current) + 1} için oyun</Title>
             <p className="mt-1 text-[13px] text-muted">
               Oy ağırlığın: <b className="tabular-nums text-ink">{fmtAmount(user.contribution)} {UNIT}</b>. Tek oy, geri alınamaz.
             </p>
             <div className="mt-4 grid grid-cols-2 gap-2">
-              <Button variant="good" disabled={tx.pending} onClick={() => esc("Onay oyu", "vote", [true])}>
+              <Button variant="good" disabled={tx.pending} onClick={() => vote(true)}>
                 <ThumbsUp className="size-4" strokeWidth={1.75} /> Onayla
               </Button>
-              <Button variant="bad" disabled={tx.pending} onClick={() => esc("Ret oyu", "vote", [false])}>
+              <Button variant="bad" disabled={tx.pending} onClick={() => vote(false)}>
                 <ThumbsDown className="size-4" strokeWidth={1.75} /> Reddet
               </Button>
             </div>
           </div>
-        ) : user.voted ? (
-          <Hint icon={<CircleCheck />} title="Oyun zincirde" text="Bu kademe için oyunu kullandın." />
+        ) : voted ? (
+          <Hint
+            icon={<CircleCheck />}
+            title={data.optimisticVote ? "Oyun işleniyor…" : "Oyun zincirde"}
+            text={data.optimisticVote ? "Çubukta hemen gösterdik; makbuz gelince kesinleşir." : "Bu kademe için oyunu kullandın."}
+          />
         ) : reviewOpen ? (
           <Hint icon={<Gavel />} title="Oylama sürüyor" text={user.isFounder ? "Destekçiler kanıtını değerlendiriyor." : "Yalnızca destekçiler oy verebilir."} />
         ) : null}
@@ -229,8 +284,8 @@ export function ActionPanel({ data }: { data: ProjectData }) {
   }
 
   return (
-    <div className="bento p-6">
-      <p className="mb-4 text-[13px] font-medium text-accent">İşlemler</p>
+    <div key={pulse} className={`bento p-6 md:p-7 ${pulse ? "pulse-confirm" : ""}`}>
+      <p className="mb-5 text-[12px] font-semibold uppercase tracking-[0.2em] text-muted">İşlemler</p>
       {body}
     </div>
   );
@@ -238,7 +293,7 @@ export function ActionPanel({ data }: { data: ProjectData }) {
 
 function Title({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <p className="flex items-center gap-2 font-display text-lg font-medium tracking-[-0.02em] [&>svg]:size-5 [&>svg]:stroke-[1.75] [&>svg]:text-accent">
+    <p className="flex items-center gap-2 font-display text-lg font-medium tracking-[-0.02em] [&>svg]:size-5 [&>svg]:stroke-[1.75] [&>svg]:text-gold">
       {icon}
       {children}
     </p>
@@ -248,7 +303,7 @@ function Title({ icon, children }: { icon: React.ReactNode; children: React.Reac
 function Hint({ icon, title, text, children }: { icon: React.ReactNode; title: string; text: string; children?: React.ReactNode }) {
   return (
     <div>
-      <span className="flex size-10 items-center justify-center rounded-2xl bg-sunken text-ink-2 [&>svg]:size-5 [&>svg]:stroke-[1.75]">{icon}</span>
+      <span className="flex size-11 items-center justify-center rounded-2xl bg-white/[0.06] text-gold [&>svg]:size-5 [&>svg]:stroke-[1.75]">{icon}</span>
       <p className="mt-3 font-medium">{title}</p>
       {text && <p className="mt-1 text-[13px] leading-relaxed text-muted">{text}</p>}
       {children}

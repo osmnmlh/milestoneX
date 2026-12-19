@@ -9,9 +9,9 @@ export function RightsPanel({ data }: { data: ProjectData }) {
   const { rights, user, p } = data;
   const vested = pct(p.released, p.target);
   return (
-    <div className="bento p-6">
+    <div className="bento p-6 md:p-7">
       <div className="flex items-center gap-2">
-        <Layers className="size-5 text-accent" strokeWidth={1.75} />
+        <Layers className="size-5 text-gold" strokeWidth={1.75} />
         <p className="font-display text-lg font-medium tracking-[-0.02em]">Proje hakları</p>
       </div>
       <div className="mt-5 grid grid-cols-2 gap-3">
@@ -39,7 +39,7 @@ export function RightsPanel({ data }: { data: ProjectData }) {
 
 function Cell({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
-    <div className="rounded-2xl bg-sunken/70 p-3.5">
+    <div className="rounded-2xl border border-line bg-white/[0.03] p-4">
       <p className="text-xs text-muted">{label}</p>
       <p className={`mt-1 truncate font-display tabular-nums tracking-[-0.02em] ${strong ? "text-xl font-medium text-ink" : "text-base text-ink-2"}`}>
         {value}

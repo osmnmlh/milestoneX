@@ -85,18 +85,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 function ToastCard({ toast, onClose }: { toast: Toast; onClose: () => void }) {
-  const icon =
-    toast.kind === "pending" ? (
-      <LoaderCircle className="size-5 animate-spin text-accent" strokeWidth={1.75} />
-    ) : toast.kind === "success" ? (
-      <CircleCheck className="size-5 text-good" strokeWidth={1.75} />
-    ) : (
-      <CircleX className="size-5 text-bad" strokeWidth={1.75} />
-    );
+  // Crossfade icons with blur as the tx moves pending → success | error
+  const icon = (
+    <span className="icon-swap">
+      <LoaderCircle data-on={toast.kind === "pending"} className="size-5 animate-spin text-accent" strokeWidth={1.75} />
+      <CircleCheck data-on={toast.kind === "success"} className="size-5 text-good" strokeWidth={1.75} />
+      <CircleX data-on={toast.kind === "error"} className="size-5 text-bad" strokeWidth={1.75} />
+    </span>
+  );
   return (
     <div
       role="status"
-      className="pointer-events-auto flex animate-toast-in gap-3 rounded-2xl border border-line bg-surface/95 p-4 shadow-[var(--shadow-lift)] backdrop-blur"
+      className="pointer-events-auto flex animate-toast-in gap-3 rounded-2xl border border-line-strong bg-raised/90 p-4 shadow-[var(--shadow-lift)] backdrop-blur-xl"
     >
       <div className="pt-0.5">{icon}</div>
       <div className="min-w-0 flex-1">
@@ -117,7 +117,7 @@ function ToastCard({ toast, onClose }: { toast: Toast; onClose: () => void }) {
       <button
         onClick={onClose}
         aria-label="Kapat"
-        className="-m-1 h-fit rounded-full p-1 text-faint transition-colors hover:bg-sunken hover:text-ink"
+        className="hit -m-1 h-fit rounded-full p-1 text-faint transition-colors hover:bg-white/10 hover:text-ink"
       >
         <X className="size-4" strokeWidth={1.75} />
       </button>

@@ -31,17 +31,19 @@ if (args.length > 1 || (args.length && !/^0x[0-9a-f]{40}$/i.test(wallet))) {
 }
 
 const script = read("./Deploy.s.sol");
-check(!script.includes("new MockUSD("), "Deployment script has no legacy MockUSD deployment");
 check(/reviewWindow:\s*120\b/.test(script), "Demo config uses the agreed 120-second review");
 
-for (const name of ["ProjectFactory", "MilestoneEscrow", "ProjectRights"]) {
+check(!/MockUSD|IERC20/.test(script), "Deployment script uses native MON only (no token)");
+check(!/permit/i.test(read("../src/MilestoneEscrow.sol")), "Escrow has no permit/token flow");
+
+for (const name of ["ProjectFactory", "MilestoneEscrow"]) {
   const { abi } = JSON.parse(read(`../out/${name}.sol/${name}.json`));
-  const moduleText = read(`../../apps/web/src/abi/${name}.ts`);
+  const moduleText = read(`../../apps/web/src/abi/v1/${name}.ts`);
   const web = JSON.parse(moduleText.slice(moduleText.indexOf("["), moduleText.lastIndexOf("]") + 1));
-  check(isDeepStrictEqual(abi, web), name + " web ABI matches local build");
+  check(isDeepStrictEqual(abi, web), name + " v1 web ABI matches local build");
   if (name === "MilestoneEscrow") {
-    check(abi.some(item => item.type === "function" && item.stateMutability === "payable"),
-      "Escrow exposes a payable function");
+    check(abi.some(item => item.type === "function" && item.name === "fund" && item.stateMutability === "payable"),
+      "Escrow exposes payable fund(id)");
   }
 }
 

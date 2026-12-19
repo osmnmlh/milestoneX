@@ -1,86 +1,65 @@
 "use client";
-import { FolderOpen, PlugZap } from "lucide-react";
-import { fmtAmount, UNIT } from "@/lib/labels";
+import { useEffect, useRef, useState } from "react";
+import { LoaderCircle } from "lucide-react";
 import { useDirectory } from "@/lib/useDirectory";
-import { ProjectCard } from "../ProjectCard";
+import { ProjectRow } from "../ProjectRow";
 import { Reveal } from "../Reveal";
-import { Eyebrow } from "../ui";
+import { SectionHead } from "../SectionHead";
+
+const PAGE = 6;
 
 export function ProjectList() {
   const { items, loading, configured } = useDirectory();
-
-  const sum = (k: "funded" | "released") => items.reduce((a, p) => a + (p[k] ?? 0n), 0n);
-  const locked = items.reduce((a, p) => a + ((p.funded ?? 0n) - (p.released ?? 0n) - (p.refunded ?? 0n)), 0n);
-  const active = items.filter((p) => p.state !== undefined && p.state <= 2).length;
+  // Infinite scroll: render PAGE rows at a time, load more when the sentinel nears the viewport.
+  const [visible, setVisible] = useState(PAGE);
+  const sentinel = useRef<HTMLDivElement>(null);
+  const hasMore = visible < items.length;
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || !hasMore) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setVisible((v) => v + PAGE), {
+      rootMargin: "400px 0px",
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasMore, visible]);
 
   return (
-    <section id="projeler" className="scroll-mt-24 py-20">
-      <Reveal className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <Eyebrow>Projeler</Eyebrow>
-          <h2 className="mt-3 font-display text-[clamp(30px,3.6vw,44px)] font-medium leading-[1.08] tracking-[-0.035em]">
-            Zincirdeki kampanyalar
-          </h2>
-        </div>
-        <p className="text-sm text-muted">Veriler doğrudan Monad testnet&apos;ten okunur.</p>
-      </Reveal>
+    <section id="projeler" className="scroll-mt-20 py-24 md:py-36">
+      <SectionHead
+        index="03"
+        eyebrow="Projeler"
+        lines={["Zincirdeki", <span key="2" className="text-accent">kampanyalar</span>]}
+        lede="Liste doğrudan zincirden okunur: durum, kademe, toplanan tutar. Bir projeye tıkla, kasasını aç."
+      />
 
       {!configured ? (
-        <Empty
-          icon={<PlugZap className="size-6" strokeWidth={1.6} />}
-          title="Kontrat adresi tanımlı değil"
-          text="NEXT_PUBLIC_FACTORY değerini deploy çıktısından .env.local dosyasına ekleyin."
-        />
+        <Empty title="Kontrat adresi tanımlı değil" text="NEXT_PUBLIC_FACTORY değerini deploy çıktısından .env.local dosyasına ekleyin." />
       ) : !loading && items.length === 0 ? (
-        <Empty
-          icon={<FolderOpen className="size-6" strokeWidth={1.6} />}
-          title="Henüz proje yok"
-          text="Factory üzerinden oluşturulan projeler burada görünecek."
-        />
+        <Empty title="Henüz proje yok" text="Factory üzerinden oluşturulan projeler burada görünecek." />
       ) : (
-        <>
-          <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
-            <Metric label="Proje" value={String(items.length)} delay={0} />
-            <Metric label="Devam eden" value={String(active)} delay={60} />
-            <Metric label={`Toplanan (${UNIT})`} value={fmtAmount(sum("funded"))} delay={120} />
-            <Metric label={`Escrow'da kilitli (${UNIT})`} value={fmtAmount(locked)} delay={180} />
-          </div>
-          <ul className="mt-4 grid gap-4 md:grid-cols-6">
-            {items.map((p, i) => {
-              // Bento rhythm: first card wide, then a 3-up row, repeat.
-              const span = i % 4 === 0 ? "md:col-span-6 lg:col-span-4" : i % 4 === 1 ? "md:col-span-6 lg:col-span-2" : "md:col-span-3";
-              return (
-                <Reveal as="li" key={p.address} delay={(i % 3) * 80} className={span}>
-                  <ProjectCard p={p} featured={i % 4 === 0} />
-                </Reveal>
-              );
-            })}
-          </ul>
-        </>
+        <ul className="mt-16 border-b border-line md:mt-24">
+          {items.slice(0, visible).map((p, i) => (
+            <Reveal as="li" key={p.address} delay={(i % PAGE) * 60}>
+              <ProjectRow p={p} index={i} />
+            </Reveal>
+          ))}
+        </ul>
+      )}
+      {hasMore && (
+        <div ref={sentinel} className="flex justify-center py-10 text-muted">
+          <LoaderCircle className="size-5 animate-spin" strokeWidth={1.75} />
+        </div>
       )}
     </section>
   );
 }
 
-function Metric({ label, value, delay }: { label: string; value: string; delay: number }) {
+function Empty({ title, text }: { title: string; text: string }) {
   return (
-    <Reveal delay={delay}>
-      <div className="rounded-[var(--radius-card)] border border-line bg-sunken/50 p-5">
-        <p className="text-xs text-muted">{label}</p>
-        <p className="mt-2 font-display text-2xl font-medium tabular-nums tracking-[-0.03em]">{value}</p>
-      </div>
-    </Reveal>
-  );
-}
-
-function Empty({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
-  return (
-    <Reveal className="mt-10">
-      <div className="bento flex flex-col items-center px-6 py-14 text-center">
-        <span className="flex size-12 items-center justify-center rounded-2xl bg-sunken text-muted">{icon}</span>
-        <p className="mt-4 font-medium">{title}</p>
-        <p className="mt-1 max-w-sm text-sm text-muted">{text}</p>
-      </div>
+    <Reveal className="mt-16 border-y border-line py-14 md:mt-24">
+      <p className="font-display text-xl font-semibold">{title}</p>
+      <p className="mt-2 max-w-md text-[15px] leading-[1.65] text-muted">{text}</p>
     </Reveal>
   );
 }
