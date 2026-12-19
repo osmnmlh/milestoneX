@@ -6,6 +6,7 @@ import type { EIP1193Provider } from "viem";
 import { useAccount, useBalance, useConnect, useDisconnect, useSwitchChain } from "wagmi";
 import {
   ArrowUpRight,
+  Check,
   ChevronDown,
   Copy,
   Droplets,
@@ -40,8 +41,8 @@ export function ConnectBar() {
 
   return (
     <header
-      className={`sticky top-0 z-40 transition-all duration-500 ease-[var(--ease-soft)] ${
-        scrolled ? "border-b border-line bg-canvas/80 backdrop-blur-xl" : "border-b border-transparent"
+      className={`stage-dim sticky top-0 z-40 transition-all duration-500 ease-[var(--ease-soft)] ${
+        scrolled ? "border-b border-line bg-canvas/75 backdrop-blur-xl" : "border-b border-transparent"
       }`}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
@@ -53,8 +54,8 @@ export function ConnectBar() {
             <Link
               key={n.href}
               href={n.href}
-              className={`rounded-full px-3.5 py-2 text-sm transition-colors hover:bg-sunken hover:text-ink ${
-                pathname === n.href ? "bg-sunken text-ink" : "text-ink-2"
+              className={`flex h-10 items-center rounded-full px-4 text-sm font-medium transition-colors duration-150 hover:bg-white/[0.08] hover:text-ink ${
+                pathname === n.href ? "bg-white/[0.08] text-ink" : "text-ink-2"
               }`}
             >
               {n.label}
@@ -75,6 +76,7 @@ function WalletButton() {
   const { data: bal } = useBalance({ address, chainId: monadTestnet.id, query: { enabled: !!address } });
   const toast = useToast();
   const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [hasWallet, setHasWallet] = useState(true);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -148,7 +150,7 @@ function WalletButton() {
     <div className="relative" ref={menuRef}>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex h-9 items-center gap-2.5 rounded-full border border-line bg-surface pl-3 pr-2.5 text-sm transition-all duration-300 hover:border-line-strong"
+        className="flex h-10 items-center gap-2.5 rounded-full border border-line-strong bg-white/[0.06] pl-3.5 pr-3 text-sm backdrop-blur-md transition-colors duration-150 hover:bg-white/[0.1]"
       >
         <span className="relative flex size-2">
           <span className="absolute inset-0 animate-ping rounded-full bg-good/50" />
@@ -159,17 +161,22 @@ function WalletButton() {
         <ChevronDown className={`size-4 text-faint transition-transform duration-300 ${open ? "rotate-180" : ""}`} strokeWidth={1.75} />
       </button>
       {open && (
-        <div className="absolute right-0 mt-2 w-60 animate-toast-in rounded-2xl border border-line bg-surface p-1.5 shadow-[var(--shadow-lift)]">
+        <div className="absolute right-0 mt-2 w-64 origin-top-right animate-toast-in rounded-2xl border border-line-strong bg-raised/95 p-1.5 shadow-[var(--shadow-lift)] backdrop-blur-xl">
           <p className="px-3 pb-1 pt-2 text-xs text-faint">{monadTestnet.name}</p>
           <MenuItem
-            icon={<Copy className="size-4" strokeWidth={1.75} />}
+            icon={
+              <span className="icon-swap">
+                <Copy data-on={!copied} className="size-4" strokeWidth={1.75} />
+                <Check data-on={copied} className="size-4 text-good" strokeWidth={2.25} />
+              </span>
+            }
             onClick={() => {
               navigator.clipboard.writeText(address!);
-              toast.show({ kind: "success", title: "Adres kopyalandı" });
-              setOpen(false);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 1400);
             }}
           >
-            Adresi kopyala
+            {copied ? "Kopyalandı" : "Adresi kopyala"}
           </MenuItem>
           <MenuLink icon={<ArrowUpRight className="size-4" strokeWidth={1.75} />} href={addrUrl(address!)}>
             Explorer&apos;da gör
@@ -191,7 +198,7 @@ function WalletButton() {
 }
 
 const itemCls =
-  "flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-ink-2 transition-colors hover:bg-sunken hover:text-ink";
+  "flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-ink-2 transition-colors duration-150 hover:bg-white/[0.07] hover:text-ink";
 
 function MenuItem({ icon, children, onClick }: { icon: React.ReactNode; children: React.ReactNode; onClick: () => void }) {
   return (

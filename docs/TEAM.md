@@ -2,8 +2,8 @@
 
 | Kişi (GitHub) | Rol | Sahip olduğu yerler | Issue'lar |
 |---|---|---|---|
-| **Osman — @osmnmlh** | Kararlar, spec dondurma, demo videosu | `docs/DECISIONS.md`, video | #1 C1 · #14 Video · #16 Karar panosu |
-| **Emirhan — @Skylowerr** | Arayüz tasarımı & tüm frontend | `apps/web/` | #5 F1 · #6 F2 · #7 F3 |
+| **Osman — @osmnmlh** | Kararlar, spec dondurma | `docs/DECISIONS.md` | #1 C1 · #16 Karar panosu |
+| **Emirhan — @Skylowerr** | Arayüz tasarımı, frontend ve demo videosu | `apps/web/`, video | #5 F1 · #6 F2 · #7 F3 · #14 Video |
 | **Sudenur — @sudeeOz** | Gas ölçümü, paralel havuz ölçümü | `scripts/`, `docs/measurements/` | #12 B1 · #13 B2 |
 | **Göktuğ Ferdi Uylaş** (@GoktugFerdi) | Kontratlar, deploy, demo verisi, README | `contracts/`, `README.md` | #2 C2 · #3 C3 · #4 C4 · #15 B4 |
 
