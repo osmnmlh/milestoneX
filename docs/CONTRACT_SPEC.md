@@ -43,3 +43,9 @@ See `docs/DECISIONS.md` (D2–D44). AI service lives in `backend/ai-review/` (#2
 - Phases: 1–12. `markDeliveryMissed()` fails the project after a missed submission deadline; `stopProject()` (founder, outside review) cancels it.
 - Conservation: `balance == totalDeposited - totalPaid - totalRefunded - feesClaimed` is asserted in tests and a 512-run fuzz test.
 - Not implemented here: AI report hash anchoring (D35, separate task), UI/ABI migration (web still imports legacy ABIs; v1 ABIs are exported to `apps/web/src/abi/v1/`).
+
+### Audit notes (automated review, 2026-12-19) — fixed and known limits
+- Fixed: `exit()`/`_exit` now require a **Funded** position (an unfunded offer could drain the escrow); offers must expire by `fundingDeadline` and anyone may close them once funding ends; submit deadlines need at least `2 × reviewWindow` spacing so a late `finalizePhase` cannot starve the next submission.
+- Known limit (design): a founder wallet that rejects MON blocks `settle`/`claimFees` for committed tranches. Use an EOA founder for the demo.
+- Known limit (design): a founder-controlled sock-puppet investor can satisfy a minimum approval budget; the threshold protects against honest-but-inattentive majorities, not a hostile founder. Do not claim otherwise in the pitch.
+- Open for @osmnmlh: voluntary-exit fee (5%) also applies before work starts; reject/silence-then-exit is fee-free by D45 design.
