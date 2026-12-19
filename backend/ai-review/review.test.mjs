@@ -52,6 +52,9 @@ test('HTTP authentication, immutable report retrieval and tamper detection',asyn
   const base='http://127.0.0.1:'+server.address().port;
   const headers={Authorization:'Bearer test-secret','Content-Type':'application/json'};
   assert.equal((await fetch(base+'/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)})).status,401);
+  const allocation=await fetch(base+'/allocations',{method:'POST',headers,body:JSON.stringify({amountWei:'300',preferredMilestone:0,phases:[{milestone:0,minimumWei:'100',fundedWei:'0',evidenceStatus:'unknown'}]})});
+  assert.equal(allocation.status,200);
+  assert.equal((await allocation.json()).phases[0].suggestedWei,'300');
   const response=await fetch(base+'/reviews',{method:'POST',headers,body:JSON.stringify(input)});
   assert.equal(response.status,201);
   const report=await response.json();

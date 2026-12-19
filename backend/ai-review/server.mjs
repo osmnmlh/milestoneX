@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { generateReport, askModel, hashBytes, ReviewError } from './review.mjs';
+import { suggestAllocation } from './allocation.mjs';
 
 const maxBody = 16_384;
 const respond = (res, status, body) => {
@@ -34,6 +35,10 @@ export function createReviewServer({ token, directory, generate, modelName, maxC
       const path = new URL(req.url, 'http://localhost').pathname;
       if (req.method === 'GET' && path === '/health') return respond(res, 200, { ok: true });
       if (!authorized(req, token)) return respond(res, 401, { error: 'UNAUTHORIZED' });
+      if (req.method === 'POST' && path === '/allocations') {
+        if (!req.headers['content-type']?.startsWith('application/json')) return respond(res,415,{error:'JSON_REQUIRED'});
+        return respond(res,200,suggestAllocation(await readBody(req)));
+      }
       if (req.method === 'POST' && path === '/reviews') {
         if (!req.headers['content-type']?.startsWith('application/json')) return respond(res,415,{error:'JSON_REQUIRED'});
         if (active >= maxConcurrent) return respond(res, 429, { error: 'BUSY' });
