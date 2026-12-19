@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {deal} from './phase-1.mjs';import {pledge} from './phase-2.mjs';import {closeDeal} from './phase-3.mjs';const a='0x'+'a'.repeat(40);
+test('individual refund if goal missed',()=>{assert.equal(closeDeal(pledge(deal('100'),a,'70')).eligibleRefunds[a],70n);assert.deepEqual(closeDeal(pledge(deal('100'),a,'120')).eligibleRefunds,{});});

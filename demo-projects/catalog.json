@@ -1,0 +1,433 @@
+{
+  "schema": "milestonex-demo-catalog-v1",
+  "chainId": 10143,
+  "testnetOnly": true,
+  "projects": [
+    {
+      "id": "codeproof",
+      "teamTheme": "Better Code Claude",
+      "title": "CodeProof",
+      "displayName": "CodeProof · Better Code Claude (Demo)",
+      "isDemoConcept": true,
+      "affiliation": "Takım adından esinlenen bağımsız MilestoneX demo konsepti; gerçek ekip projesi veya onayı değildir.",
+      "summary": "Geliştiriciler için teslim kanıtı ve cüzdan işlem doğrulama aracı.",
+      "audience": "Öğrenciler, açık kaynak geliştiriciler, teknik mentorlar",
+      "category": "Geliştirici araçları",
+      "icon": "🧩",
+      "monadFit": "Commit bağlantısı değişmez kanıt; Monad testnet receipt okumasıyla işlem sonucu ilişkilendirilir.",
+      "demoFlow": "Bir geliştirici commit linkini girer, zincir makbuzunu okur ve doğrulanamayan testleri açıkça görür.",
+      "implementation": "Yerel çalışan Node.js prototipi; on-chain uygulama veya deploy iddiası yoktur.",
+      "chainId": 10143,
+      "fundingTargetWei": "100000000000000000",
+      "reviewWindowSeconds": 120,
+      "fundingHours": 2,
+      "rightsExample": {
+        "totalProjectUnits": 10000,
+        "twoInvestorsEachUnits": 500,
+        "twoInvestorsEachWei": "50000000000000000",
+        "principalPerInvestorPhaseWei": [
+          "10000000000000000",
+          "20000000000000000",
+          "20000000000000000"
+        ],
+        "note": "Sadece testnet örnek teklif; kurucu ve yatırımcı kabul etmeden hak/fon oluşmaz."
+      },
+      "milestones": [
+        {
+          "index": 0,
+          "name": "Değişmez commit kanıtı",
+          "criteria": [
+            "Tam 40 karakter GitHub SHA doğrulaması",
+            "Branch veya geçersiz bağlantı reddi",
+            "Commit sahibinin, repo ve SHA değerinin ayrıştırılması"
+          ],
+          "targetWei": "20000000000000000",
+          "minimumWei": "12000000000000000",
+          "submitAfterHours": 3,
+          "evidenceFiles": [
+            "projects/codeproof/phase-1.mjs",
+            "projects/codeproof/phase-1.test.mjs"
+          ],
+          "evidenceUrl": "https://github.com/osmnmlh/milestonex-demo-project/commit/be6336dafa816c5e3ec040aa88f10ade0d870389",
+          "status": "PUBLIC_EVIDENCE_NOT_DEPLOYED"
+        },
+        {
+          "index": 1,
+          "name": "Monad receipt kontrolü",
+          "criteria": [
+            "Chain ID 10143 kontrolü",
+            "Makbuz işlem hash ve başarı durumunun kontrolü",
+            "Eksik ya da başarısız receipt kabul edilmemesi"
+          ],
+          "targetWei": "40000000000000000",
+          "minimumWei": "24000000000000000",
+          "submitAfterHours": 5,
+          "evidenceFiles": [
+            "projects/codeproof/phase-2.mjs",
+            "projects/codeproof/phase-2.test.mjs"
+          ],
+          "evidenceUrl": "https://github.com/osmnmlh/milestonex-demo-project/commit/5bf325830ec85c8c19b97566c1efa774fe3f00b1",
+          "status": "PUBLIC_EVIDENCE_NOT_DEPLOYED"
+        },
+        {
+          "index": 2,
+          "name": "Kanıt özeti",
+          "criteria": [
+            "Deterministik SHA-256 özet üretimi",
+            "Test çalıştırıldığı doğrulanmadığında eksik sonucu",
+            "Receipt ve test doğrulama durumunun ayrı gösterimi"
+          ],
+          "targetWei": "40000000000000000",
+          "minimumWei": "24000000000000000",
+          "submitAfterHours": 7,
+          "evidenceFiles": [
+            "projects/codeproof/phase-3.mjs",
+            "projects/codeproof/phase-3.test.mjs"
+          ],
+          "evidenceUrl": "https://github.com/osmnmlh/milestonex-demo-project/commit/12c923ed7b7cfa4d200e92903853250e25e111ed",
+          "status": "PUBLIC_EVIDENCE_NOT_DEPLOYED"
+        }
+      ]
+    },
+    {
+      "id": "cosigners",
+      "teamTheme": "Co-Signers",
+      "title": "CoSig Vault",
+      "displayName": "CoSig Vault · Co-Signers (Demo)",
+      "isDemoConcept": true,
+      "affiliation": "Takım adından esinlenen bağımsız MilestoneX demo konsepti; gerçek ekip projesi veya onayı değildir.",
+      "summary": "Küçük ekipler için birden fazla yetkilinin bağımsız şekilde onayladığı kasa teklif planlayıcısı.",
+      "audience": "Öğrenci kulüpleri, DAO ekipleri, organizatörler",
+      "category": "Takım finansmanı",
+      "icon": "🔐",
+      "monadFit": "EVM üzerinde ayrı kasalar ve yetkili teklif durumları tasarlanır; yerel model cüzdan imzası veya para transferi yapmaz.",
+      "demoFlow": "İki kişi aynı teklifi onaylar; tekrar onay ve ikinci işlem engellenir.",
+      "implementation": "Yerel çalışan Node.js prototipi; on-chain uygulama veya deploy iddiası yoktur.",
+      "chainId": 10143,
+      "fundingTargetWei": "100000000000000000",
+      "reviewWindowSeconds": 120,
+      "fundingHours": 2,
+      "rightsExample": {
+        "totalProjectUnits": 10000,
+        "twoInvestorsEachUnits": 500,
+        "twoInvestorsEachWei": "50000000000000000",
+        "principalPerInvestorPhaseWei": [
+          "10000000000000000",
+          "20000000000000000",
+          "20000000000000000"
+        ],
+        "note": "Sadece testnet örnek teklif; kurucu ve yatırımcı kabul etmeden hak/fon oluşmaz."
+      },
+      "milestones": [
+        {
+          "index": 0,
+          "name": "Yetki ve teklif modeli",
+          "criteria": [
+            "Tekil ve geçerli cüzdan adresleri",
+            "Onay eşiğinin yetkili sayısına uygun olması",
+            "Monad testnet chain ID bağlamı"
+          ],
+          "targetWei": "20000000000000000",
+          "minimumWei": "12000000000000000",
+          "submitAfterHours": 3,
+          "evidenceFiles": [
+            "projects/cosigners/phase-1.mjs",
+            "projects/cosigners/phase-1.test.mjs"
+          ],
+          "evidenceUrl": "https://github.com/osmnmlh/milestonex-demo-project/commit/ed480f344c4d3305e0597a013979deb3e63694ea",
+          "status": "PUBLIC_EVIDENCE_NOT_DEPLOYED"
+        },
+        {
+          "index": 1,
+          "name": "Bağımsız onaylar",
+          "criteria": [
+            "Yetkisiz ve tekrar onayların reddi",
+            "İki bağımsız onaydan sonra eşiğin sağlanması"
+          ],
+          "targetWei": "40000000000000000",
+          "minimumWei": "24000000000000000",
+          "submitAfterHours": 5,
+          "evidenceFiles": [
+            "projects/cosigners/phase-2.mjs",
+            "projects/cosigners/phase-2.test.mjs"
+          ],
+          "evidenceUrl": "https://github.com/osmnmlh/milestonex-demo-project/commit/d58d51272921758c1db2999210cfedc0829ff051",
+          "status": "PUBLIC_EVIDENCE_NOT_DEPLOYED"
+        },
+        {
+          "index": 2,
+          "name": "Tek seferlik sonuç",
+          "criteria": [
+            "Eşik sağlanmadan uygulama reddi",
+            "Teklifin ikinci kez uygulanmasının engellenmesi",
+            "Cüzdan imzasının henüz bağlanmadığının açık olması"
+          ],
+          "targetWei": "40000000000000000",
+          "minimumWei": "24000000000000000",
+          "submitAfterHours": 7,
+          "evidenceFiles": [
+            "projects/cosigners/phase-3.mjs",
+            "projects/cosigners/phase-3.test.mjs"
+          ],
+          "evidenceUrl": "https://github.com/osmnmlh/milestonex-demo-project/commit/5239fe10b1c6be30ab8ba21558446253146bd8fd",
+          "status": "PUBLIC_EVIDENCE_NOT_DEPLOYED"
+        }
+      ]
+    },
+    {
+      "id": "dealhunt",
+      "teamTheme": "DealHunt Collective",
+      "title": "DealHunt Pool",
+      "displayName": "DealHunt Pool · DealHunt Collective (Demo)",
+      "isDemoConcept": true,
+      "affiliation": "Takım adından esinlenen bağımsız MilestoneX demo konsepti; gerçek ekip projesi veya onayı değildir.",
+      "summary": "Toplulukların kitlesel olarak küçük bir satın alma hedefini test MON ile finanse ettiği grup alım prototipi.",
+      "audience": "Öğrenciler, kulüpler, etkinlik grupları",
+      "category": "Topluluk ticareti",
+      "icon": "🛒",
+      "monadFit": "Wei ile kesin hesap, hedef minimumdur; bağımsız kampanya kasaları gelecekte Monad üzerinde çalışabilir.",
+      "demoFlow": "100 birim hedefe 300 birim teklif alınır; hedef kaçırıldığında kişiye özel refund hesaplanır.",
+      "implementation": "Yerel çalışan Node.js prototipi; on-chain uygulama veya deploy iddiası yoktur.",
+      "chainId": 10143,
+      "fundingTargetWei": "100000000000000000",
+      "reviewWindowSeconds": 120,
+      "fundingHours": 2,
+      "rightsExample": {
+        "totalProjectUnits": 10000,
+        "twoInvestorsEachUnits": 500,
+        "twoInvestorsEachWei": "50000000000000000",
+        "principalPerInvestorPhaseWei": [
+          "10000000000000000",
+          "20000000000000000",
+          "20000000000000000"
+        ],
+        "note": "Sadece testnet örnek teklif; kurucu ve yatırımcı kabul etmeden hak/fon oluşmaz."
+      },
+      "milestones": [
+        {
+          "index": 0,
+          "name": "Grup hedefi",
+          "criteria": [
+            "Pozitif minimum tutarı bigint wei ile saklama",
+            "Sıfır veya negatif hedefi reddetme"
+          ],
+          "targetWei": "20000000000000000",
+          "minimumWei": "12000000000000000",
+          "submitAfterHours": 3,
+          "evidenceFiles": [
+            "projects/dealhunt/phase-1.mjs",
+            "projects/dealhunt/phase-1.test.mjs"
+          ],
+          "evidenceUrl": "https://github.com/osmnmlh/milestonex-demo-project/commit/afd877eba6bad7d5c0a7aad9c181641e024559b2",
+          "status": "PUBLIC_EVIDENCE_NOT_DEPLOYED"
+        },
+        {
+          "index": 1,
+          "name": "Esnek katkı",
+          "criteria": [
+            "Hedefi aşan katkıyı kabul etme",
+            "Yatırımcı adresine göre katkı biriktirme",
+            "Tutarı bigint ile hesaplama"
+          ],
+          "targetWei": "40000000000000000",
+          "minimumWei": "24000000000000000",
+          "submitAfterHours": 5,
+          "evidenceFiles": [
+            "projects/dealhunt/phase-2.mjs",
+            "projects/dealhunt/phase-2.test.mjs"
+          ],
+          "evidenceUrl": "https://github.com/osmnmlh/milestonex-demo-project/commit/d49f3af12b4f9777b92e60bea09120bcaf9ac9d3",
+          "status": "PUBLIC_EVIDENCE_NOT_DEPLOYED"
+        },
+        {
+          "index": 2,
+          "name": "Başarı veya iade",
+          "criteria": [
+            "Minimum sağlanmazsa yatırımcı bazında iade hesabı",
+            "Minimum sağlanınca iade listesi boş",
+            "Kapanmış kampanyanın tekrar kapatılamaması"
+          ],
+          "targetWei": "40000000000000000",
+          "minimumWei": "24000000000000000",
+          "submitAfterHours": 7,
+          "evidenceFiles": [
+            "projects/dealhunt/phase-3.mjs",
+            "projects/dealhunt/phase-3.test.mjs"
+          ],
+          "evidenceUrl": "https://github.com/osmnmlh/milestonex-demo-project/commit/efc143c0ae60064640eab5bc1c6a04d5706e373e",
+          "status": "PUBLIC_EVIDENCE_NOT_DEPLOYED"
+        }
+      ]
+    },
+    {
+      "id": "gradus",
+      "teamTheme": "Gradus Primus",
+      "title": "Gradus Passport",
+      "displayName": "Gradus Passport · Gradus Primus (Demo)",
+      "isDemoConcept": true,
+      "affiliation": "Takım adından esinlenen bağımsız MilestoneX demo konsepti; gerçek ekip projesi veya onayı değildir.",
+      "summary": "Öğrenci atölye başarılarını doğrulanabilir dijital kanıtla belgeleyen eğitim prototipi.",
+      "audience": "Öğrenciler, mentorlar, topluluklar",
+      "category": "Eğitim ve kimlik",
+      "icon": "🎓",
+      "monadFit": "Monad testnet zincir kimliğiyle bağlı deterministik kanıt özeti; kişisel veriler açık zincire yazılmaz.",
+      "demoFlow": "Bir öğrenciye ait cüzdan-bağlı kanıt oluşturulur, yetkili eğitimci kaydeder, iptal edilebilir.",
+      "implementation": "Yerel çalışan Node.js prototipi; on-chain uygulama veya deploy iddiası yoktur.",
+      "chainId": 10143,
+      "fundingTargetWei": "100000000000000000",
+      "reviewWindowSeconds": 120,
+      "fundingHours": 2,
+      "rightsExample": {
+        "totalProjectUnits": 10000,
+        "twoInvestorsEachUnits": 500,
+        "twoInvestorsEachWei": "50000000000000000",
+        "principalPerInvestorPhaseWei": [
+          "10000000000000000",
+          "20000000000000000",
+          "20000000000000000"
+        ],
+        "note": "Sadece testnet örnek teklif; kurucu ve yatırımcı kabul etmeden hak/fon oluşmaz."
+      },
+      "milestones": [
+        {
+          "index": 0,
+          "name": "Gizlilik dostu kanıt",
+          "criteria": [
+            "Cüzdan ve testnet chain ID ile bağlanmış SHA-256",
+            "İsim veya e-posta yerine modül ve kanıt değerleri",
+            "Deterministik özet"
+          ],
+          "targetWei": "20000000000000000",
+          "minimumWei": "12000000000000000",
+          "submitAfterHours": 3,
+          "evidenceFiles": [
+            "projects/gradus/phase-1.mjs",
+            "projects/gradus/phase-1.test.mjs"
+          ],
+          "evidenceUrl": "https://github.com/osmnmlh/milestonex-demo-project/commit/23fc426f43e8249f509234e5f9d0d7dfca17bfeb",
+          "status": "PUBLIC_EVIDENCE_NOT_DEPLOYED"
+        },
+        {
+          "index": 1,
+          "name": "Yetkili kayıt",
+          "criteria": [
+            "Yalnız izinli eğitimci kayıt oluşturabilir",
+            "Aynı özet ikinci kez kaydedilemez"
+          ],
+          "targetWei": "40000000000000000",
+          "minimumWei": "24000000000000000",
+          "submitAfterHours": 5,
+          "evidenceFiles": [
+            "projects/gradus/phase-2.mjs",
+            "projects/gradus/phase-2.test.mjs"
+          ],
+          "evidenceUrl": "https://github.com/osmnmlh/milestonex-demo-project/commit/086f9280ad373a7909905bd3c6429b238a414db3",
+          "status": "PUBLIC_EVIDENCE_NOT_DEPLOYED"
+        },
+        {
+          "index": 2,
+          "name": "İptal ve doğrulama",
+          "criteria": [
+            "Sadece kaydı oluşturan eğitimci iptal edebilir",
+            "İptal edilmiş belge geçersiz sayılır",
+            "Olmayan kayıt geçersiz sayılır"
+          ],
+          "targetWei": "40000000000000000",
+          "minimumWei": "24000000000000000",
+          "submitAfterHours": 7,
+          "evidenceFiles": [
+            "projects/gradus/phase-3.mjs",
+            "projects/gradus/phase-3.test.mjs"
+          ],
+          "evidenceUrl": "https://github.com/osmnmlh/milestonex-demo-project/commit/e8acf0bf0f1ff8d01723913642906653e84716a3",
+          "status": "PUBLIC_EVIDENCE_NOT_DEPLOYED"
+        }
+      ]
+    },
+    {
+      "id": "tri-nad",
+      "teamTheme": "Tri-Nad",
+      "title": "TriLane",
+      "displayName": "TriLane · Tri-Nad (Demo)",
+      "isDemoConcept": true,
+      "affiliation": "Takım adından esinlenen bağımsız MilestoneX demo konsepti; gerçek ekip projesi veya onayı değildir.",
+      "summary": "Birden fazla bağımsız işlem hattını planlayan ve test MON gaz bütçesi hesaplayan geliştirici aracı.",
+      "audience": "Monad geliştiricileri, hackathon ekipleri",
+      "category": "Monad altyapı",
+      "icon": "⚡",
+      "monadFit": "Ayrı sender/target durumları paralel yürütme fikrini anlatır; aynı cüzdanı seri planlar, performans iddiası yoktur.",
+      "demoFlow": "Üç işlemden ortak cüzdanlı olanlar ayrılır, bağımsız adaylar aynı gruba alınır, gaz dahil bütçe gösterilir.",
+      "implementation": "Yerel çalışan Node.js prototipi; on-chain uygulama veya deploy iddiası yoktur.",
+      "chainId": 10143,
+      "fundingTargetWei": "100000000000000000",
+      "reviewWindowSeconds": 120,
+      "fundingHours": 2,
+      "rightsExample": {
+        "totalProjectUnits": 10000,
+        "twoInvestorsEachUnits": 500,
+        "twoInvestorsEachWei": "50000000000000000",
+        "principalPerInvestorPhaseWei": [
+          "10000000000000000",
+          "20000000000000000",
+          "20000000000000000"
+        ],
+        "note": "Sadece testnet örnek teklif; kurucu ve yatırımcı kabul etmeden hak/fon oluşmaz."
+      },
+      "milestones": [
+        {
+          "index": 0,
+          "name": "İşlem hattı tanımı",
+          "criteria": [
+            "Tekil işlem kimliği ve geçerli adres kontrolü",
+            "Monad testnet chain ID bağlama"
+          ],
+          "targetWei": "20000000000000000",
+          "minimumWei": "12000000000000000",
+          "submitAfterHours": 3,
+          "evidenceFiles": [
+            "projects/tri-nad/phase-1.mjs",
+            "projects/tri-nad/phase-1.test.mjs"
+          ],
+          "evidenceUrl": "https://github.com/osmnmlh/milestonex-demo-project/commit/e50a80023a955976a049a9b0a6344467a3c4c63f",
+          "status": "PUBLIC_EVIDENCE_NOT_DEPLOYED"
+        },
+        {
+          "index": 1,
+          "name": "Bağımsız gruplama",
+          "criteria": [
+            "Aynı gönderici veya hedefi ayrı gruba atama",
+            "Bağımsız adresli adayları aynı gruba koyma",
+            "Gerçek TPS ölçümü iddiası olmaması"
+          ],
+          "targetWei": "40000000000000000",
+          "minimumWei": "24000000000000000",
+          "submitAfterHours": 5,
+          "evidenceFiles": [
+            "projects/tri-nad/phase-2.mjs",
+            "projects/tri-nad/phase-2.test.mjs"
+          ],
+          "evidenceUrl": "https://github.com/osmnmlh/milestonex-demo-project/commit/7b95fd04670b94b662d196c746274577b40edd26",
+          "status": "PUBLIC_EVIDENCE_NOT_DEPLOYED"
+        },
+        {
+          "index": 2,
+          "name": "Gaz bütçesi",
+          "criteria": [
+            "Tahmini gas limitine %15 tampon",
+            "Wei değer ve gaz tutarının bigint hesaplanması",
+            "Bakiye yetersizse uygun değil sonucu"
+          ],
+          "targetWei": "40000000000000000",
+          "minimumWei": "24000000000000000",
+          "submitAfterHours": 7,
+          "evidenceFiles": [
+            "projects/tri-nad/phase-3.mjs",
+            "projects/tri-nad/phase-3.test.mjs"
+          ],
+          "evidenceUrl": "https://github.com/osmnmlh/milestonex-demo-project/commit/c08345a5a8fe41d75e96872931f33da710ddf6d3",
+          "status": "PUBLIC_EVIDENCE_NOT_DEPLOYED"
+        }
+      ]
+    }
+  ]
+}

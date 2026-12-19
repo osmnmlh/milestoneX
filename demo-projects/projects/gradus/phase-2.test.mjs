@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {register} from './phase-2.mjs';const d='0x'+'a'.repeat(64);
+test('allowlisted issuer, immutable registration',()=>{assert.throws(()=>register({},{digest:d,issuer:'other',allowedIssuers:['campus']}));const r=register({},{digest:d,issuer:'campus',allowedIssuers:['campus']});assert.throws(()=>register(r,{digest:d,issuer:'campus',allowedIssuers:['campus']}));});

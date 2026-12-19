@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {credentialDigest} from './phase-1.mjs';const a='0x'+'a'.repeat(40);
+test('credential digest deterministic and recipient-bound',()=>{const x={moduleId:'m',completionProof:'proof',recipient:a};assert.equal(credentialDigest(x),credentialDigest(x));assert.notEqual(credentialDigest(x),credentialDigest({...x,recipient:'0x'+'b'.repeat(40)}));});

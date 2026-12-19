@@ -1,0 +1,14 @@
+{
+  "name": "milestonex-demo-projects",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"projects/**/*.test.mjs\"",
+    "catalog": "node check-catalog.mjs",
+    "export": "node export-evidence.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

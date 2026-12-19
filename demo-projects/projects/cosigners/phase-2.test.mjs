@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {proposal} from './phase-1.mjs';import {approve,ready} from './phase-2.mjs';const a='0x'+'a'.repeat(40),b='0x'+'b'.repeat(40);
+test('independent approval and no duplicate',()=>{const p=approve(proposal({id:'x',signers:[a,b],threshold:2}),a);assert.equal(ready(p),false);assert.throws(()=>approve(p,a));assert.equal(ready(approve(p,b)),true);});

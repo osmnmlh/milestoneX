@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {proposal} from './phase-1.mjs';import {approve} from './phase-2.mjs';import {markExecuted} from './phase-3.mjs';const a='0x'+'a'.repeat(40);
+test('execution only once after threshold',()=>{const p=proposal({id:'x',signers:[a],threshold:1});assert.throws(()=>markExecuted(p));const done=markExecuted(approve(p,a));assert.throws(()=>markExecuted(done));});

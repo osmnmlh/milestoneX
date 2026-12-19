@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {register} from './phase-2.mjs';import {revoke,verifyCredential} from './phase-3.mjs';const d='0x'+'a'.repeat(64);
+test('only issuer can revoke',()=>{const r=register({},{digest:d,issuer:'campus',allowedIssuers:['campus']});assert.equal(verifyCredential(r,d),true);assert.throws(()=>revoke(r,d,'other'));assert.equal(verifyCredential(revoke(r,d,'campus'),d),false);});
