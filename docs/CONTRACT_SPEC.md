@@ -1,6 +1,6 @@
 # Contract specification — v1 target (decision freeze)
 
-**Status:** Product decisions frozen 2026-12-19. This is the agreed target, not a claim that the existing v0 contracts/ABI are updated. The contract owner must implement and test before deployment. Native Monad testnet MON (chain 10143); no MockUSD or permit in the new payment flow.
+**Status:** Product decisions frozen 2026-12-19. `contracts/src` now implements v1 (native MON; MockUSD, permit and `ProjectRights` removed) with 27 Foundry tests. Not yet audited by a human reviewer and not deployed. Native Monad testnet MON (chain 10143); no MockUSD or permit in the new payment flow.
 
 ## Core rules
 - Each project has isolated escrow and rights state. Factory is discovery only.
@@ -32,3 +32,14 @@
 - Re-export ABI and notify frontend; verify native testnet deploy with real tx IDs. Until then v0 code/tests/ABI are historical and must not be presented as v1.
 
 See `docs/DECISIONS.md` (D2–D44). AI service lives in `backend/ai-review/` (#24); contract anchoring is a separate integration task.
+
+
+## v1 implementation notes (contracts/src/MilestoneEscrow.sol)
+- One escrow per project holds the rights ledger too (`rightsOf`, `founderUnallocated`); units are parts per 1,000,000 (`RIGHTS_TOTAL`). No transfer functions exist.
+- Each offer is its own position (`id`), refunds always go to the funding wallet (D33). Flow: `propose` → founder `accept` (reserves rights) → investor `fund(id)` with the exact total. `closeOffer` releases an unfunded reservation (investor/founder any time, anyone after expiry).
+- Funding is open until `fundingDeadline` or founder `startWork()`. `submitMilestone(uri, hash)` opens a review of `reviewWindow` seconds; `approve(id)` counts only while `block.timestamp < reviewEnd`; `reject(id, reason)` exits fee-free; `finalizePhase()` (anyone, `>= reviewEnd`) passes the phase iff `phaseApproved >= minApprovals[phase]`, otherwise the project is `Failed`.
+- `settle(id, phase)` is permissionless, pays one approved tranche once the threshold is met and vests `mulDiv(rights, paid, total)` atomically (transfer failure reverts both). Claims survive phase advance, failure, stop and exit.
+- `exit(id)`: fee-free if the project ended or a phase passed without the investor's approval (reason derived from state); otherwise the D45 fee on uncommitted principal, `feeBps(phase) = 500 - floor(400 * phase / (N - 1))` (single phase 500). Fees accrue for `claimFees()` (founder) and mint no rights. Not available during review (use `reject`).
+- Phases: 1–12. `markDeliveryMissed()` fails the project after a missed submission deadline; `stopProject()` (founder, outside review) cancels it.
+- Conservation: `balance == totalDeposited - totalPaid - totalRefunded - feesClaimed` is asserted in tests and a 512-run fuzz test.
+- Not implemented here: AI report hash anchoring (D35, separate task), UI/ABI migration (web still imports legacy ABIs; v1 ABIs are exported to `apps/web/src/abi/v1/`).
