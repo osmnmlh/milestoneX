@@ -15,6 +15,8 @@
 - Evidence-based AI report with limitations and integrity commitment; AI has no payment authority.
 - Independent escrow state fits Monad parallel execution; show only verified measurements.
 
+- Phase-based voluntary-exit fee (5% / 3% / 1% for three phases); protected refunds have no fee. Actual enforcement pending v1 contracts.
+
 ## Scope boundaries
 Testnet only. Rights are non-transferable protocol units, not legal equity or guaranteed returns. AI cannot establish truth or optimal real-world investment. No second-model pipeline, arbitration, secondary market or full project-creation form for this MVP. Clearly label mock portfolio history. See DECISIONS.md and CONTRACT_SPEC.md for exact terms. The legacy v0 contract and web ABI need migration; backend PR #25 is not yet fully integrated.
 

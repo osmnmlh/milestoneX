@@ -55,6 +55,9 @@ test('HTTP authentication, immutable report retrieval and tamper detection',asyn
   const allocation=await fetch(base+'/allocations',{method:'POST',headers,body:JSON.stringify({amountWei:'300',preferredMilestone:0,phases:[{milestone:0,minimumWei:'100',fundedWei:'0',evidenceStatus:'unknown'}]})});
   assert.equal(allocation.status,200);
   assert.equal((await allocation.json()).phases[0].suggestedWei,'300');
+  const exit=await fetch(base+'/exit-quote',{method:'POST',headers,body:JSON.stringify({phaseIndex:1,phaseCount:3,reason:'voluntary',uncommittedWei:'10000'})});
+  assert.equal(exit.status,200);
+  assert.equal((await exit.json()).penaltyWei,'300');
   const response=await fetch(base+'/reviews',{method:'POST',headers,body:JSON.stringify(input)});
   assert.equal(response.status,201);
   const report=await response.json();

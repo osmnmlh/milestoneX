@@ -17,6 +17,11 @@
 5. Any finalized phase may advance after review expiry; approved payable tranches can be settled later. No next-phase payout before its independent approval conditions. Review and offer expiry use block.timestamp.
 6. Store amounts in wei, exact integer agreed allocations. Ensure escrow liabilities are conserved, never use total native balance as an entitlement. No owner sweep, no private keys. Use checks-effects-interactions and reentrancy guard; native MON call or pull payments as appropriate. Rights vest proportional to actual agreed paid capital per investor using cumulative precision math.
 
+## Dynamic voluntary exit (D45)
+- Apply only to an optional voluntary exit while project is active and outside review. For 3 phases: 5%, 3%, 1% of the investor's **uncommitted remaining principal**; for N > 1, rateBps = 500 - floor(400 * phaseIndex / (N - 1)), zero-based; single phase 500 bps. Fixed terms are disclosed before funding. Use Math.mulDiv for fee calculation, then refund = uncommitted - fee. The founder receives a separately tracked claim for the fee; it does not mint rights. No deductions from payable claims or already vested rights.
+- Protected exit paths (rejection in review, review timeout, delivery missed, threshold failed, founder/project cancellation) have zero fee. Derive reason from contract state, not caller-provided labels; preserve already payable claims. No second AI or arbitration. Emit exit/refund/fee accounting events and prevent repeat withdrawal. Include tests for 5/3/1 rates, zero-fee paths, rounding and conservation.
+- Backend `/exit-quote` is an illustrative preview only. Actual settlement must use contract state, not the backend.
+
 ## Demo
 0.1 MON and 0.01 MON are examples only. Prepare fresh campaigns before recording; configurable funding and phase submission deadlines (D5). Demo both approved tranche + vested rights, and investor exit/refund while another continues. Show actual explorer links.
 
