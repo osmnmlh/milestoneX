@@ -8,10 +8,10 @@ import {ProjectFactory} from "../src/ProjectFactory.sol";
 import {MilestoneEscrow} from "../src/MilestoneEscrow.sol";
 
 /// Deploys MockUSD + ProjectFactory + two independent demo campaigns (for the parallel-pools
-/// story): A = Majority mode, B = Optimistic mode. 100 mUSD target, 30/40/30, 60 s review.
+/// story): A = Majority mode, B = Optimistic mode. 100 mUSD target, 30/40/30, 120 s review.
 ///
 /// cd contracts
-/// forge script script/Deploy.s.sol --rpc-url monad_testnet --account monad-deployer --broadcast
+/// Local rehearsal only until native MON support lands. See script/preflight.mjs.
 /// Founder of the demo campaigns = the deployer. Investors must be OTHER wallets.
 contract Deploy is Script {
     function run() external {
@@ -55,7 +55,7 @@ contract Deploy is Script {
             asset: IERC20(address(usd)),
             target: 100e6,
             fundingDeadline: t + 2 hours,
-            reviewWindow: 60,
+            reviewWindow: 120,
             mode: mode,
             investorPool: 2_000e18,
             founderPool: 8_000e18,

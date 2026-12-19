@@ -7,7 +7,6 @@ protocol). Record answers here: status `DECIDED`, date/time, who decided, one-li
 | ID | Question | Options | Current draft | Status |
 |---|---|---|---|---|
 | D4 | Rights split | investor pool vs founder pool (e.g. 20/80, 30/70) | 2,000 / 8,000 units (20/80) | OPEN |
-| D5 | Funding and milestone submission deadlines | Choose spacing | Review window decided: 120 s; deadline spacing pending | OPEN |
 | D8 | Create-project UI in MVP? | pre-deployed campaigns only (MVP) / build form | pre-deployed (Deploy.s.sol); form issue closed as MVP-out | OPEN |
 | D10 | Evidence format for milestones | free URL + keccak hash / GitHub commit URL required / IPFS | URL + keccak256(URL) | OPEN |
 | D11 | Dispute / arbiter in MVP? | none (P2) / simple arbiter address | none | OPEN |
@@ -22,7 +21,7 @@ protocol). Record answers here: status `DECIDED`, date/time, who decided, one-li
 ## Decided
 - D36 · Platform prepares the AI report; founders cannot edit the published report · Osman · 2026-12-19 · AI remains advisory; enforceable implementation and independent review remain pending.
 - D9 · Oversubscription is allowed: investment may exceed the campaign funding target; e.g. with 90 MON funded against a 100 MON target, a 20 MON investment may be accepted in full · Osman · 2026-12-19 · Supersedes the previous accept-only-remaining decision. Excess-funding milestone allocation, rights, refunds, any upper limit and impact on existing agreements remain OPEN; implement only after terms are agreed.
-- D5 (partial) · Review window for the demo: 120 seconds · Osman · 2026-12-19 · Other funding and submission deadlines remain OPEN; demo production belongs to Emirhan.
+- D5 · DECIDED · Demo review window 120 seconds (Osman, 2026-12-19). Funding closes 2 hours after campaign start. Submission deadlines are 3, 5 and 7 hours from the same start (GoktugFerdi, 2026-12-19 09:37 UTC). Keep the existing rehearsal schedule and allow time for review between submissions.
 - D33 · Refunds are withdrawable only to the wallet that funded the investment · Osman · 2026-12-19 · Investor-controlled return destination.
 - D34 · AI report must present positive and negative findings with evidence links and state when evidence is insufficient; AI remains advisory · Osman · 2026-12-19 · Reduce investor manipulation risk; this does not guarantee factual accuracy.
 - D35 · Record a commitment/hash of the AI report on Monad for later integrity checks; show in demo if implementation is ready · Osman · 2026-12-19 · A matching hash proves integrity of the committed bytes, not correctness or independent review.

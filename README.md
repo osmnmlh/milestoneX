@@ -23,6 +23,14 @@ final for the founder.
 3. `cd apps/web && cp .env.example .env.local && npm i && npm run dev`
 
 ## Deployed (Monad testnet, chain 10143)
+No testnet deployment yet. From `contracts/`, run `forge build` and then
+`node script/preflight.mjs` (Node 20+). Optionally append a public wallet address
+to check its balance. The script only reads the public RPC and local files.
+Stop on any failed check. The legacy MockUSD build is expected to fail the native
+MON checks. The script checks the current demo configuration and ABI shape only.
+It does not enforce a broadcast lock or verify payment behavior. Before signing,
+run tests, simulate the proposed transactions and check the shared D29 budget.
+
 | Contract | Address |
 |---|---|
 | MockUSD | _tbd (#C3)_ |
