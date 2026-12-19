@@ -114,6 +114,63 @@ contract MilestoneEscrowTest is Test {
 
     // ───────────── funding ─────────────
 
+    function test_FundingClosesAtDeadline() public {
+        MilestoneEscrow e = _create(usd, MilestoneEscrow.ApprovalMode.Majority);
+        uint256 end = e.fundingDeadline();
+        vm.warp(end - 1);
+        _fund(e, alice, 1e6);
+        vm.expectRevert(MilestoneEscrow.NotExpired.selector);
+        e.cancelExpired();
+        vm.warp(end);
+        vm.prank(bob);
+        vm.expectRevert(MilestoneEscrow.FundingClosed.selector);
+        e.fund(1);
+        e.cancelExpired();
+        assertEq(e.refundableOf(alice), 1e6);
+    }
+
+    function test_SubmitAtDeadline() public {
+        vm.warp(esc.getMilestone(0).submitDeadline);
+        vm.expectRevert(MilestoneEscrow.NotExpired.selector);
+        esc.cancelExpired();
+        _submit(esc);
+        assertEq(uint8(esc.state()), uint8(MilestoneEscrow.State.Review));
+    }
+
+    function test_SubmitAfterDeadline() public {
+        vm.warp(uint256(esc.getMilestone(0).submitDeadline) + 1);
+        vm.prank(founder);
+        vm.expectRevert(MilestoneEscrow.DeadlinePassed.selector);
+        esc.submitMilestone(keccak256("proof"), "ipfs://proof");
+        esc.cancelExpired();
+        assertEq(esc.refundableOf(alice), 60e6);
+    }
+
+    function test_VotingClosesAtReviewEnd() public {
+        _submit(esc);
+        uint256 end = esc.getMilestone(0).reviewEnd;
+        vm.warp(end - 1);
+        _vote(esc, bob, true);
+        vm.warp(end);
+        vm.prank(alice);
+        vm.expectRevert(MilestoneEscrow.VotingClosed.selector);
+        esc.vote(true);
+        esc.finalizeMilestone();
+        assertEq(uint8(esc.state()), uint8(MilestoneEscrow.State.Cancelled));
+    }
+
+    function test_InvalidPermitUsesExistingAllowance() public {
+        MilestoneEscrow e = _create(usd, MilestoneEscrow.ApprovalMode.Majority);
+        deal(address(usd), alice, 1e6);
+        vm.startPrank(alice);
+        usd.approve(address(e), 1e6);
+        assertEq(e.fundWithPermit(1e6, block.timestamp + 60, 0, 0, 0), 1e6);
+        vm.stopPrank();
+        assertEq(usd.nonces(alice), 0);
+        assertEq(usd.allowance(alice, address(e)), 0);
+        assertEq(usd.balanceOf(address(e)), 1e6);
+    }
+
     function test_ExactTargetActivates() public view {
         assertEq(uint8(esc.state()), uint8(MilestoneEscrow.State.Active));
         assertEq(esc.totalFunded(), 100e6);
@@ -232,6 +289,8 @@ contract MilestoneEscrowTest is Test {
         assertEq(usd.balanceOf(founder), 100e6);
         assertEq(rights.balanceOf(alice), 1_200e18);
         assertEq(rights.balanceOf(bob), 800e18);
+        assertEq(esc.refundableOf(alice), 0);
+        assertEq(esc.refundableOf(bob), 0);
         vm.prank(alice);
         vm.expectRevert(MilestoneEscrow.WrongState.selector);
         esc.claimRefund();
@@ -375,6 +434,41 @@ contract MilestoneEscrowTest is Test {
     }
 
     // ───────────── fuzz invariants ─────────────
+
+    function testFuzz_ThreeBackerRefunds(uint256 a, uint256 b, uint8 released) public {
+        MilestoneEscrow e = _create(usd, MilestoneEscrow.ApprovalMode.Majority);
+        address[3] memory backers = [alice, bob, makeAddr("carol")];
+        a = bound(a, 1, 100e6 - 2);
+        b = bound(b, 1, 100e6 - a - 1);
+        _fund(e, alice, a);
+        _fund(e, bob, b);
+        _fund(e, backers[2], 100e6 - a - b);
+        uint256 n = bound(released, 0, 2);
+        for (uint256 i; i <= n; ++i) {
+            _submit(e);
+            for (uint256 j; j < backers.length; ++j) {
+                _vote(e, backers[j], i < n);
+            }
+            e.finalizeMilestone();
+        }
+        uint256 paid = usd.balanceOf(founder);
+        assertEq(paid, e.totalReleased());
+        uint256 refunds;
+        for (uint256 i; i < backers.length; ++i) {
+            address who = backers[i];
+            uint256 due = e.contributionOf(who) * (100e6 - paid) / 100e6;
+            assertEq(e.refundableOf(who), due);
+            if (due == 0) continue;
+            vm.prank(who);
+            e.claimRefund();
+            refunds += usd.balanceOf(who);
+            assertEq(e.totalRefunded(), refunds);
+            assertLe(refunds + paid, e.totalFunded());
+            assertEq(e.refundableOf(who), 0);
+        }
+        assertEq(refunds + paid + usd.balanceOf(address(e)), 100e6);
+        assertLe(usd.balanceOf(address(e)), 2);
+    }
 
     function testFuzz_AccountingInvariants(uint256 a, uint8 released, bool cancel) public {
         a = bound(a, 1, 99e6);

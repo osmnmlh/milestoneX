@@ -3,9 +3,11 @@
 > **2026-12-19 karar güncellemesi:** Hedef finansman varlığı native testnet MON. Her yatırımcı kendi payına onay verir; minimum aşama bütçesi dolana kadar fon kilitli kalır ve süre sonunda eşik sağlanmazsa yatırımcı iade alabilir. Ödeme gerçekleştiğinde önceden karşılıklı kabul edilen anlaşmaya göre yatırımcı hakları otomatik güncellenir. Aşama kanıtı ve AI incelemesi planlanır; AI yetkisi henüz kararlaştırılmadı. Aşağıdaki MockUSD, çoğunluk oylaması ve eski dağıtım akışları mevcut eski uygulamayı anlatır; yeni kararlarla uyumlu değildir. Kod, test, ABI ve demo henüz uyarlanmadı.
 
 
-**Status:** draft v0 implemented in `contracts/src`, 22 Foundry tests (incl. 512-run fuzz) green.
-Not audited. Open choices are in `docs/DECISIONS.md` (D2, D3, D4, D9, D10, D11) — changing them
-is issue #C1/#C2.
+**Legacy v0 test coverage (#2).** 28 local Foundry tests cover the MockUSD implementation,
+including two 512-run fuzz tests. The three-backer test checks actual payouts, refunds and
+rounding after zero, one or two releases. Deadline tests cover funding, submission and review.
+These results do not cover native MON, individual approvals or the minimum release threshold.
+Revalidate those flows after #1. Independent review is pending.
 
 ## Components
 - **ProjectFactory** — discovery only (`createProject`, `getProjects`, `ProjectCreated`). Never
