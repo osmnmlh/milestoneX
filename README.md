@@ -46,10 +46,6 @@ See [docs/PRODUCT.md](docs/PRODUCT.md) for full scope and decision boundaries.
 - **Known limits (disclosed in [docs/CONTRACT_SPEC.md](docs/CONTRACT_SPEC.md)):** sock-puppet minimum risk, rejecting founder wallet, late finalize vs `cancelExpired`, unfunded accepted offers pinning rights until expiry, exit-fee avoidance via review `reject`, and un-decremented `backerCount`.
 - **Pinned testnet fork rehearsal (`#50`):** `DemoBTest` replays real MileStoneX B state at Monad Testnet block `89489247` (`DEMO_FORK_RPC=https://monad-testnet.drpc.org forge test --match-contract DemoBTest -vv`). No human audit has been completed yet.
 
-## Demo video
-
-- 3-minute demo video (`#14`): recording in progress — final link will be added before submission.
-
 ## What to verify
 
 | Existing pattern | MileStoneX demonstration |
