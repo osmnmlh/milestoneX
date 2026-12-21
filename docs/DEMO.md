@@ -48,7 +48,7 @@ Yalnızca zincirde doğrulanan işlem ve adresleri paylaşın. AI yoksa bunu aç
 
 ## Beş hackathon demo kampanyası (Monad testnet · chain 10143)
 
-Beş demo kampanyası, aynı doğrulanmış `ProjectFactory` (`0x69D16305ec09435F2c3F13445fe31C2B40BFdEbc`) altında kurucu cüzdanı (`0xa0A6cd96Cb045B535Fc8b4827A482006e5bc1814`) ile oluşturuldu ve zincirden okunarak doğrulandı:
+Beş demo kampanyası, aynı doğrulanmış `ProjectFactory` (`0x69D16305ec09435F2c3F13445fe31C2B40BFdEbc`) altında kurucu cüzdanı (`FOUNDER_ADDRESS`) ile oluşturuldu ve zincirden okunarak doğrulandı:
 
 | Proje ID | Görünen Ad | Escrow (MonadVision) | ProjectRights (MonadVision) | Son Fonlama (UTC / TRT) |
 | --- | --- | --- | --- | --- |
@@ -64,7 +64,7 @@ Beş demo kampanyası, aynı doğrulanmış `ProjectFactory` (`0x69D16305ec09435
 cd apps/web
 # Varsayılan RPC 429 verirse yedek RPC kullanın:
 $env:MONAD_RPC_URL = "https://monad-testnet.drpc.org"
-node scripts/prepare-demo-seed.mjs 0x69D16305ec09435F2c3F13445fe31C2B40BFdEbc 0xa0A6cd96Cb045B535Fc8b4827A482006e5bc1814
+node scripts/prepare-demo-seed.mjs 0x69D16305ec09435F2c3F13445fe31C2B40BFdEbc FOUNDER_ADDRESS
 ```
 
 Doğrulanan çıktı beş projenin tamamı için `ALREADY_EXISTS <escrow_adresi>` döndürür. Bu kampanyalarda kullanılan tema isimleri demo amaçlıdır.

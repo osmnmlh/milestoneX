@@ -1,36 +1,22 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MilestoneX web app
 
-## Getting Started
+The Next.js client reads Monad Testnet campaigns through wagmi and viem. Open `/projeler` to browse projects, then inspect an escrow at `/p/<escrow>`. The [demo guide](../../docs/DEMO.md) covers the separate MetaMask rehearsal.
 
-First, run the development server:
+## Start locally
 
-```bash
+From the repository root, with Node.js 20+ and npm installed, run the following in a POSIX shell.
+
+```sh
+cd apps/web
+cp .env.example .env.local
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [localhost:3000](http://localhost:3000). For a fork, set `NEXT_PUBLIC_FACTORY` in `.env.local` to your deployed factory and restart the dev server. Use the matching escrow addresses for `NEXT_PUBLIC_DEMO_A` and `NEXT_PUBLIC_DEMO_B`. The [original deployments](../../README.md#historical-deployments) are historical examples.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Before connecting a wallet
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Select Monad Testnet (chain ID `10143`) and check the escrow address and funding deadline. Use test MON only. Browser configuration is public. Keep [AI review credentials](../../backend/ai-review/README.md) on the server.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Run `npm run lint` and `npm run build` from this directory to check changes.

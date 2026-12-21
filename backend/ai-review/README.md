@@ -1,4 +1,4 @@
-# MilestoneX AI evidence review backend (#24)
+# MilestoneX hackathon demo · AI evidence review
 
 Standalone Node.js 20+ HTTP service. No dependencies, no wallet/private keys and no payment authority. It reads a **public** GitHub commit diff using GitHub's API, sends bounded evidence to a configured Google Gemini model and generates a Turkish advisory report (positive, negative, unknown). It does not execute any code, access private repositories, inspect arbitrary demo links, or verify whether tests really passed.
 
