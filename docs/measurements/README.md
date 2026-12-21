@@ -1,4 +1,4 @@
-# MilestoneX v1 Testnet Measurements (`#12 [B1]`, `#13 [B2]`)
+# MilestoneX hackathon demo · Monad Testnet measurements
 
 Real, reproducible measurements collected on **Monad testnet (chain ID `10143`)** against the selected **v1 native-MON contracts** (`apps/web/src/abi/v1/`).
 No simulated or synthetic numbers are committed here — every metric must trace back to a real transaction hash.
